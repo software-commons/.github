@@ -21,6 +21,7 @@ POLICY = "SCES-1.0"
 POLICY_ROOT = Path(__file__).resolve().parents[2]
 RECORD_KINDS = {"source", "claim", "dependency", "verification", "disposition", "conflict"}
 SUPPORT = {"support", "corroboration", "premise"}
+REGULAR_GIT_MODES = {"100644", "100755"}
 MUTABLE = {"latest", "current", "head", "main", "master", "any", "unknown", "unspecified"}
 ROLES = {
     "normative": {"governing"},
@@ -101,6 +102,59 @@ def git(root, *args):
     completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
     require(completed.returncode == 0, "git", " ".join(args))
     return completed.stdout
+
+
+def git_tree(root, commit, *prefixes):
+    """Return the same recursive path set as ls-tree --name-only, with object IDs."""
+    entries = []
+    data = git(root, "ls-tree", "-r", "-z", commit, "--", *prefixes)
+    for row in data.split(b"\0"):
+        if not row:
+            continue
+        metadata, separator, path = row.partition(b"\t")
+        fields = metadata.split()
+        require(separator and len(fields) == 3, "git-tree", commit)
+        mode, kind, oid = fields
+        entries.append((path.decode(), mode.decode(), kind.decode(), oid.decode()))
+    return entries
+
+
+class GitBlobs:
+    """Read Git blobs through one ordered cat-file --batch process."""
+
+    def __init__(self, root):
+        self.root = root
+        self.process = None
+
+    def __enter__(self):
+        self.process = subprocess.Popen(
+            ["git", "-C", str(self.root), "cat-file", "--batch"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return self
+
+    def read(self, oid):
+        require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid), "git-object", oid)
+        self.process.stdin.write(oid.encode("ascii") + b"\n")
+        self.process.stdin.flush()
+        header = self.process.stdout.readline().rstrip(b"\n").split()
+        require(len(header) == 3 and header[0] == oid.encode("ascii") and
+                header[1] == b"blob" and header[2].isdigit(), "git-object", oid)
+        size = int(header[2])
+        data = self.process.stdout.read(size)
+        require(len(data) == size and self.process.stdout.read(1) == b"\n", "git-object", oid)
+        return data
+
+    def __exit__(self, exception_type, exception, traceback):
+        if exception_type:
+            self.process.kill()
+        else:
+            self.process.stdin.close()
+        result = self.process.wait()
+        if exception_type:
+            self.process.stdin.close()
+        self.process.stdout.close()
+        if not exception_type:
+            require(result == 0, "git", "cat-file --batch")
 
 
 def policy_bundle(root=POLICY_ROOT):
@@ -595,11 +649,14 @@ class Registry:
         known_releases = set()
         require(re.fullmatch(r"[0-9a-f]{40}", base), "base-commit", str(base))
         prefixes = ("sces/records", "sces/artifacts", "sces/releases", "sces/advisories")
-        paths = git(self.root, "ls-tree", "-r", "-z", "--name-only", base, "--", *prefixes)
-        for path in paths.decode().rstrip("\0").split("\0"):
-            if path:
-                require(self.file(path) == git(self.root, "show", f"{base}:{path}"),
-                        "history-rewrite", path)
+        entries = git_tree(self.root, base, *prefixes)
+        with GitBlobs(self.root) as blobs:
+            for path, mode, kind, oid in entries:
+                data = self.file(path)
+                require(kind == "blob" and mode in REGULAR_GIT_MODES,
+                        "git-file-mode", path)
+                frozen = blobs.read(oid)
+                require(data == frozen, "history-rewrite", path)
                 if path.startswith("sces/releases/"):
                     known_releases.add(path.split("/")[2])
         old = git(self.root, "ls-tree", "--name-only", base, "--", "sces/publication.json")
@@ -649,9 +706,9 @@ class Registry:
     def pinned_inputs(self, selection):
         source_commit = selection["source_commit"]
         git(self.root, "merge-base", "--is-ancestor", source_commit, "HEAD")
-        source_paths = set(git(self.root, "ls-tree", "-r", "-z", "--name-only", source_commit, "--",
-                               "sces/adoption.json", "sces/records", "sces/artifacts")
-                           .decode().rstrip("\0").split("\0"))
+        source_entries = {path: (mode, kind, oid) for path, mode, kind, oid in
+                          git_tree(self.root, source_commit, "sces/adoption.json",
+                                   "sces/records", "sces/artifacts")}
         used = {"sces/adoption.json"}
         visited = set()
         pending = [key(ref) for ref in selection["claims"]]
@@ -680,12 +737,17 @@ class Registry:
                 if name in record:
                     pending.append(key(record[name]))
         identities = {}
-        for path in sorted(used):
-            data = self.file(path)
-            require(path in source_paths and data == git(self.root, "show", f"{source_commit}:{path}"),
-                    "unpinned-input", path)
-            identities[path] = digest(data)
-        return digest(canonical(identities)), len([p for p in source_paths if p.startswith("sces/records/claim/")])
+        with GitBlobs(self.root) as blobs:
+            for path in sorted(used):
+                data = self.file(path)
+                entry = source_entries.get(path)
+                require(entry is not None, "unpinned-input", path)
+                mode, kind, oid = entry
+                require(kind == "blob" and mode in REGULAR_GIT_MODES,
+                        "git-file-mode", path)
+                require(data == blobs.read(oid), "unpinned-input", path)
+                identities[path] = digest(data)
+        return digest(canonical(identities)), len([p for p in source_entries if p.startswith("sces/records/claim/")])
 
     def build(self, selection, selection_bytes):
         assessed_at = instant(selection["evaluated_at"])
