@@ -21,6 +21,7 @@ POLICY = "SCES-1.0"
 POLICY_ROOT = Path(__file__).resolve().parents[2]
 RECORD_KINDS = {"source", "claim", "dependency", "verification", "disposition", "conflict"}
 SUPPORT = {"support", "corroboration", "premise"}
+REGULAR_GIT_MODES = {"100644", "100755"}
 MUTABLE = {"latest", "current", "head", "main", "master", "any", "unknown", "unspecified"}
 ROLES = {
     "normative": {"governing"},
@@ -652,7 +653,9 @@ class Registry:
         with GitBlobs(self.root) as blobs:
             for path, mode, kind, oid in entries:
                 data = self.file(path)
-                frozen = blobs.read(oid) if kind == "blob" else git(self.root, "show", f"{base}:{path}")
+                require(kind == "blob" and mode in REGULAR_GIT_MODES,
+                        "git-file-mode", path)
+                frozen = blobs.read(oid)
                 require(data == frozen, "history-rewrite", path)
                 if path.startswith("sces/releases/"):
                     known_releases.add(path.split("/")[2])
@@ -738,9 +741,11 @@ class Registry:
             for path in sorted(used):
                 data = self.file(path)
                 entry = source_entries.get(path)
-                frozen = (blobs.read(entry[2]) if entry[1] == "blob" else
-                          git(self.root, "show", f"{source_commit}:{path}")) if entry else None
-                require(entry is not None and data == frozen, "unpinned-input", path)
+                require(entry is not None, "unpinned-input", path)
+                mode, kind, oid = entry
+                require(kind == "blob" and mode in REGULAR_GIT_MODES,
+                        "git-file-mode", path)
+                require(data == blobs.read(oid), "unpinned-input", path)
                 identities[path] = digest(data)
         return digest(canonical(identities)), len([p for p in source_entries if p.startswith("sces/records/claim/")])
 

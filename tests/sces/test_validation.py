@@ -472,6 +472,24 @@ class EvidenceQualification(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "unsafe-path"):
             registry.check_history(base)
 
+    def test_frozen_symlink_mode_is_rejected_with_regular_worktree_bytes(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        path = "sces/records/source/controlling-source--1.json"
+        oid = f.git("hash-object", "-w", path)
+        f.git("update-index", "--cacheinfo", f"120000,{oid},{path}")
+        f.git("commit", "-qm", "Freeze misleading symlink tree mode")
+        base = f.git("rev-parse", "HEAD")
+        f.selection["source_commit"] = base
+        self.assertEqual(f.git("ls-tree", "HEAD", path).split()[0], "120000")
+        self.assertFalse((f.root / path).is_symlink())
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        with self.assertRaisesRegex(Invalid, "git-file-mode"):
+            registry.check_history(base)
+        with self.assertRaisesRegex(Invalid, "git-file-mode"):
+            registry.build(f.selection, canonical(f.selection))
+
     def test_old_release_blob_must_remain_exact(self):
         f = self.fixture()
         f.reviews()
