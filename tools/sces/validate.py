@@ -14,7 +14,8 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+from jsonschema.validators import extend
 
 
 POLICY = "SCES-1.0"
@@ -135,6 +136,109 @@ def acyclic(graph, code):
                     stack.append((child, iter(graph.get(child, ()))))
 
 
+# Leave room below the hosting limit. Never split an individual claim or
+# separate it from its dependency list.
+CLAIM_FILE_BYTES = 96 * 1024 * 1024
+
+
+def claim_parts(rows):
+    parts = []
+    pending = []
+    size = 3  # brackets and final LF
+    for row in rows:
+        item = canonical(row)[:-1]
+        require(len(item) + 3 <= CLAIM_FILE_BYTES, "oversized-claim", "single claim and dependencies")
+        if size + bool(pending) + len(item) > CLAIM_FILE_BYTES:
+            parts.append(b"[" + b",".join(pending) + b"]\n")
+            pending = []
+            size = 3
+        size += bool(pending) + len(item)
+        pending.append(item)
+    parts.append(b"[" + b",".join(pending) + b"]\n")
+    require(len(parts) <= 9999, "release-parts", "too many claim files")
+    return parts
+
+
+def claim_paths(release, count):
+    require(1 <= count <= 9999, "release-parts", release)
+    stem = f"sces/releases/{release}/claims"
+    if count == 1:
+        return [stem + ".json"]
+    return [f"{stem}-{number:04d}.json" for number in range(1, count + 1)]
+
+
+def check_claim_files(release, names, report, artifact):
+    descriptors = report["artifacts"]
+    expected = claim_paths(release, len(descriptors))
+    require([entry["path"] for entry in descriptors] == expected, "release-artifacts", release)
+    require(names == {"qualification.json", *(path.rsplit("/", 1)[1] for path in expected)},
+            "incomplete-release", release)
+    if len(expected) == 1:
+        # Original releases retain their original artifact and digest.
+        artifact(descriptors[0], "sces/releases/")
+        return
+    refs = []
+    previous_size = None
+    for entry in descriptors:
+        data = artifact(entry, "sces/releases/")
+        require(len(data) <= CLAIM_FILE_BYTES, "release-part-size", entry["path"])
+        rows = decode(data, entry["path"])
+        require(isinstance(rows, list) and rows and canonical(rows) == data,
+                "release-part-format", entry["path"])
+        if previous_size is not None:
+            # A separator plus the first item occupies exactly its canonical
+            # length including LF. The previous file must be full.
+            require(previous_size + len(canonical(rows[0])) > CLAIM_FILE_BYTES,
+                    "release-part-boundary", entry["path"])
+        previous_size = len(data)
+        for row in rows:
+            require(isinstance(row, dict) and set(row) == {"claim", "dependencies"}
+                    and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                    "release-part-row", entry["path"])
+            refs.append({field: row["claim"].get(field) for field in ("kind", "id", "revision")})
+    require(canonical(refs) == canonical(report["claims"]), "release-part-order", release)
+
+
+def reference_key(value):
+    if (type(value) is dict and value.keys() == {"kind", "id", "revision"}
+            and type(value["kind"]) is str and type(value["id"]) is str
+            and type(value["revision"]) is int):
+        return value["kind"], value["id"], value["revision"]
+    return None
+
+
+def summary_key(value):
+    fields = ("phase", "execution", "result", "record_sha256")
+    if (type(value) is dict and value.keys() == {"record", *fields}
+            and all(type(value[key]) is str for key in fields)):
+        ref = reference_key(value["record"])
+        if ref is not None:
+            return ref, *(value[key] for key in fields)
+    return None
+
+
+def unique_items(validator, enabled, instance, schema):
+    # Exact tuples include every field and preserve JSON equality on these
+    # homogeneous shapes. Leave mixed types, bools and floats to jsonschema.
+    if enabled and type(instance) is list and len(instance) >= 2:
+        key = reference_key if reference_key(instance[0]) is not None else summary_key
+        seen = set()
+        for value in instance:
+            identity = key(value)
+            if identity is None:
+                break
+            if identity in seen:
+                yield ValidationError("duplicate registry reference or verification summary")
+                return
+            seen.add(identity)
+        else:
+            return
+    yield from Draft202012Validator.VALIDATORS["uniqueItems"](validator, enabled, instance, schema)
+
+
+RegistryValidator = extend(Draft202012Validator, {"uniqueItems": unique_items})
+
+
 class Registry:
     def __init__(self, root, policy_sha, now, *, synthetic=False, repository=None):
         self.root = root.resolve()
@@ -167,7 +271,7 @@ class Registry:
     def schema_check(self, name, value, label):
         if name not in self.validators:
             schema = {"$defs": self.schema["$defs"], "$ref": f"#/$defs/{name}"}
-            self.validators[name] = Draft202012Validator(schema, format_checker=FormatChecker())
+            self.validators[name] = RegistryValidator(schema, format_checker=FormatChecker())
         errors = list(self.validators[name].iter_errors(value))
         if errors:
             error = errors[0]
@@ -613,20 +717,17 @@ class Registry:
         by_release = defaultdict(set)
         for path in self.scan("sces/releases"):
             parts = path.split("/")
-            require(len(parts) == 4 and parts[-1] in {"claims.json", "qualification.json"},
+            require(len(parts) == 4 and re.fullmatch(r"(?:claims(?:-[0-9]{4})?|qualification)\.json", parts[-1]),
                     "release-file", path)
             by_release[parts[-2]].add(parts[-1])
         for release, names in by_release.items():
-            require(names == {"claims.json", "qualification.json"}, "incomplete-release", release)
+            require("qualification.json" in names and len(names) >= 2, "incomplete-release", release)
             path = f"sces/releases/{release}/qualification.json"
             report = self.json_file(path, "qualification")
             require(report["release"] == release and report["repository"] == self.adoption["repository"] and
                     report["synthetic"] == (self.adoption["mode"] == "synthetic") and
                     self.file(path) == canonical(report), "release-report", release)
-            require([item["path"] for item in report["artifacts"]] ==
-                    [f"sces/releases/{release}/claims.json"], "release-artifacts", release)
-            for artifact in report["artifacts"]:
-                self.artifact(artifact, "sces/releases/")
+            check_claim_files(release, names, report, self.artifact)
             reports[release] = report
         return reports
 
@@ -716,14 +817,14 @@ class Registry:
                       "research_cutoff", "evaluated_at", "limitations", "exclusions")
         report = {name: selection[name] for name in properties}
         stem = f"sces/releases/{selection['release']}"
-        claims_path = f"{stem}/claims.json"
-        claims = canonical(claim_data)
+        parts = claim_parts(claim_data)
+        payloads = dict(zip(claim_paths(selection["release"], len(parts)), parts, strict=True))
         report.update(
             policy=POLICY, policy_sha256=self.adoption["policy_sha256"],
             repository=self.adoption["repository"], synthetic=self.adoption["mode"] == "synthetic",
             review_kind="separate-codex-executions", outcome="structure-and-recorded-review-qualified",
             selection_sha256=digest(selection_bytes), inputs_sha256=inputs,
-            artifacts=[{"path": claims_path, "sha256": digest(claims)}],
+            artifacts=[{"path": path, "sha256": digest(blob)} for path, blob in payloads.items()],
             claims=sorted(selection["claims"], key=key), verifications=verification_summary,
             coverage={"selected": len(identities), "registered": registered,
                       "dependencies": sum(len(self.edges[identity]) for identity in self.active_reviews)},
@@ -733,7 +834,7 @@ class Registry:
         if "previous_report" in selection:
             report["previous_report"] = selection["previous_report"]
         self.schema_check("qualification", report, "generated report")
-        return {claims_path: claims, f"{stem}/qualification.json": canonical(report)}
+        return {**payloads, f"{stem}/qualification.json": canonical(report)}
 
     def validate_publication(self, *, write=False, base=None):
         previous, known_releases = self.check_history(base)
