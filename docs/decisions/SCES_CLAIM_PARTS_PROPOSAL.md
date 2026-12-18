@@ -1,0 +1,103 @@
+# Proposed decision on large SCES claim sets
+
+This proposal is open for review. The existing policy pins and historical
+reports remain in force. This document records migration evidence and does
+not adopt a revision or authorize a release.
+
+## Problem and proposed change
+
+The prospective License Index selection of 37,860 claims needs 113,368,413
+bytes as one canonical array. That exceeds the Git host's 100 MiB file limit
+by 8,510,813 bytes. A pointer in place of the array would change the bytes
+read by the validator.
+
+Keep one selection, one report and one ordered set of claims. For new builds,
+split only when the array exceeds 96 MiB. Each part contains the longest
+remaining prefix of complete rows that fits, including the array delimiters,
+commas and final line feed. A row includes all its dependencies. Reject a row
+that cannot fit alone. Keep the existing single-file name for an unsplit build.
+See the [proposed adoption instructions](../standards/SCES_ADOPTION.md).
+
+The artifact-integrity gate checks the ordered list of paths, exact directory
+membership, digests, canonical arrays, boundaries and reconstructed references.
+Consumers must verify the complete set before exposing any rows. A reader that
+only supports one file must reject a multipart report. A concatenated download
+needs a separately approved binding if it differs from the reported artifacts.
+
+The proposal also indexes exact tuples for uniqueness checks on homogeneous
+reference and verification arrays. This changes the cost of checking those
+arrays. Each key includes every field. Other shapes and mixed types retain
+the schema validator's equality checks.
+
+## Same-evidence comparison
+
+The reference is the License Index selection at
+`b40bf0013c802d49380c9fb2dd66bc58091d7363`. The original policy commit is
+`ab26f278422772f2d9e5d4dd016407d14372a710`. The candidate validator and
+manifest are at `aea9db78ba3e407d0e0d435810fb4c1daab18eca`.
+
+The local comparison used a disposable Git repository. Its source tree
+differed from the reference tree only in the policy digest in the adoption
+manifest. A Git object reader supplied regular file bytes, checked against
+their object IDs. The trial used a separate release name, retained the
+original assessment time and references, and pointed to the original report
+as its predecessor. It checked the registry, 85 archived reports and 49
+withdrawals, then compared the proposed build with the committed result.
+
+| Compared item | Result |
+| --- | --- |
+| Selected claims | All 27,562 in the same order |
+| Canonical claim bytes | Identical SHA-256 `3e9687edce0fa571001150333d2bcbfbffedbd0f5e6196969cb393cefb97d69a` |
+| Verification summaries | All 55,148 identical |
+| Coverage | Identical, including 29,016 registered claims and 30,761 dependencies |
+| Recorded gate outcomes | Identical |
+
+Only the release, predecessor, artifact path, source commit and digests of
+the policy, inputs and selection changed. This comparison used the original
+committed result as its baseline. It did not replay the original validator,
+exercise working-tree path protections or run the protected integration gate.
+
+## Multipart rehearsal
+
+A separate disposable repository used License Index input commit
+`c78302ee3b74ab78252c9f20da3ab0b7c9d03b3f` and the same candidate policy.
+The trial replaced 18 selected claims with 10,316 new references. It used a
+temporary source pin, a trial selection and the original 0.2.106 report as
+predecessor. A Git object adapter read the baseline and both source scans
+independently. It checked the complete regular-file listings and recomputed
+each object ID before supplying the bytes to the validator.
+
+The validator checked history against the 0.2.106 commit above, checked the
+registry and archived releases, and produced two identical builds. A separate
+consumer read back 37,860 claim references in order. The trial recorded 41,075
+dependencies and 75,744 verification summaries.
+
+| Part | Bytes | Git blob ID |
+| --- | ---: | --- |
+| 0001 | 100,661,586 | `40e8500ad0528577ff8aa5dd0b61e207dfc4ec5a` |
+| 0002 | 12,706,829 | `ffe5082e68f0f422d7db50c86649354957f56f68` |
+
+These are compatibility results only. The temporary repository and its
+artifacts were discarded. The working index continues to use its adopted pin.
+The existing 0.2.106 report alone is 20,547,187 bytes. It exceeds the index
+reviewer's 16 MiB aggregate capture limit before the claim data is added.
+Partitioning Git payloads does not resolve that separate review constraint.
+
+## Adoption and rollback
+
+1. Independently review both the file contract and uniqueness logic. Confirm
+   that malformed, missing, mixed, duplicated, reordered and substituted parts
+   fail. Keep the existing policy manifest and release refs discoverable.
+2. Check each consumer, including historical and withdrawal readers, offline
+   exports, review capture, staging and release verification. The aggregate
+   evidence size can exceed protected review limits even when every part fits
+   in Git. Resolve that separately through reviewed changes that preserve
+   complete evidence and bounded resource use.
+3. Publish a policy revision only through the authorized process. Each adopting
+   index needs a reviewed update to its agent instructions, adoption manifest
+   and workflow pins together. Rebuild against the same evidence, investigate
+   any difference in findings and retain the comparison with both identities.
+4. Before adoption, keep using the prior pin if any required check fails. After
+   a multipart release exists, a single-file reader cannot verify that history.
+   Preserve the complete history and use a reviewed compatible fix. Apply the
+   existing withdrawal process if the release is invalid.
