@@ -18,8 +18,14 @@ commas and final line feed. A row includes all its dependencies. Reject a row
 that cannot fit alone. Keep the existing single-file name for an unsplit build.
 See the [proposed adoption instructions](../standards/SCES_ADOPTION.md).
 
-The artifact-integrity gate checks the ordered list of paths, exact directory
-membership, digests, canonical arrays, boundaries and reconstructed references.
+For every layout, the artifact-integrity gate checks the ordered list of paths,
+exact directory membership and digests. It retains the existing digest check
+for archived single files. For numbered parts it also checks canonical arrays,
+row structure, boundaries and reconstructed claim references. Those references
+do not establish dependency contents. A replacement payload and a matching
+replacement digest could agree while changing a dependency. Preserve the
+trusted historical Git objects and check them for changes. For the active
+selection, rebuild from the pinned evidence and compare every output byte.
 Consumers must verify the complete set before exposing any rows. A reader that
 only supports one file must reject a multipart report. A concatenated download
 needs a separately approved binding if it differs from the reported artifacts.
@@ -84,6 +90,20 @@ reviewer's 16 MiB aggregate capture limit before the claim data is added.
 Partitioning Git payloads does not resolve that separate review constraint.
 
 ## Adoption and rollback
+
+Changing a policy pin changes the qualification report even when all claim
+bytes stay identical. Keep the old report intact. Create a new selection
+under a distinct release name and link its `previous_report` to the exact
+path and SHA-256 of the active predecessor. Check adoption and the successor
+together before integration. A commit that updates only the adoption pin
+cannot reproduce its active report.
+
+At License Index input commit `c78302ee3b74ab78252c9f20da3ab0b7c9d03b3f`,
+all 85 historical single-file arrays fit the proposed limit. The largest
+is the 81,619,175-byte 0.2.106 array. Check this separately for each adopter.
+An existing larger active array would change layout on rebuild. Preserve it
+in history and use a linked successor. A single row over the limit requires
+a separate resolution before migration.
 
 1. Independently review both the file contract and uniqueness logic. Confirm
    that malformed, missing, mixed, duplicated, reordered and substituted parts
