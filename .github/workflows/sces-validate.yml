@@ -15,7 +15,8 @@ jobs:
   evidence:
     name: SCES validation
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Match the License Index full-history domain job budget.
+    timeout-minutes: ${{ github.repository == 'software-commons/license-index' && 360 || 15 }}
     steps:
       - name: Check policy pin format
         env:

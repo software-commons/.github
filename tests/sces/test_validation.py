@@ -1,12 +1,15 @@
 """Synthetic qualifications and adversarial mutations. No fixture attests to a real run."""
 
 from pathlib import Path
+from io import BytesIO
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "sces"))
+from validate import blob_reader, tree_blobs, claim_paths, claim_parts, check_claim_files
 from validate import Invalid, Registry, canonical, digest, instant, policy_bundle
 
 
@@ -26,6 +29,124 @@ DOMAINS = {
 
 def ref(kind, identifier, revision=1):
     return {"kind": kind, "id": identifier, "revision": revision}
+
+
+class GitTransportTests(unittest.TestCase):
+    def test_tree_rejects_non_regular_duplicate_or_incomplete_entries(self):
+        row = b"100644 blob " + b"a" * 40 + b"\tsces/records/a\0"
+        for bad in (row[:-1], row + row, row.replace(b"100644", b"120000"),
+                    row.replace(b"blob", b"tree"), row.replace(b"\t", b" ")):
+            with self.subTest(bad=bad), patch("validate.git", return_value=bad), self.assertRaises(Invalid):
+                tree_blobs(Path.cwd(), "b" * 40, "sces/records")
+
+    def test_bad_batch_frames_fail_closed(self):
+        oid = b"a" * 40
+        header = oid + b" blob 3\n"
+        for data, message in ((oid + b" missing\n", "blob-header"),
+                              (header.replace(oid, b"b" * 40), "blob-header"),
+                              (header + b"ab", "blob-truncated"),
+                              (header + b"abc!", "blob-truncated"),
+                              (header + b"abc\n", "blob-identity")):
+            with self.subTest(data=data), patch("validate.subprocess.Popen") as spawn:
+                process = spawn.return_value.__enter__.return_value
+                process.stdin, process.stdout = BytesIO(), BytesIO(data)
+                process.poll.return_value = None
+                with self.assertRaisesRegex(Invalid, message), blob_reader(Path.cwd(), {"p": oid}) as read:
+                    read("p")
+                process.kill.assert_called_once()
+
+    def test_binary_and_duplicate_objects_match_git_show_on_each_pass(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def run(*args):
+                return subprocess.check_output(["git", "-C", directory, *args])
+            run("init", "-q")
+            for name, data in (("first", b"a\0b\n"), ("same bytes", b"a\0b\n"), ("empty", b"")):
+                (root / name).write_bytes(data)
+            run("add", ".")
+            run("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                "commit", "-qm", "Synthetic binary fixtures")
+            commit = run("rev-parse", "HEAD").decode().strip()
+            for _ in range(2):
+                objects = tree_blobs(root, commit, ".")
+                self.assertEqual(set(objects), {"first", "same bytes", "empty"})
+                with blob_reader(root, objects) as read:
+                    for name in [*objects, "first"]:
+                        self.assertEqual(read(name), run("show", f"{commit}:{name}"))
+
+
+class EqualityTests(unittest.TestCase):
+    def test_uniqueness_matches_the_standard_validator(self):
+        from jsonschema import Draft202012Validator
+        from validate import RegistryValidator
+        a = ref("claim", "alpha")
+        b = ref("claim", "beta")
+        s = dict(record=a, phase="research", execution="x", result="supported",
+                 record_sha256="f" * 64)
+        t = dict(s, record=b)
+        for enabled in (True, False):
+            schema = {"$defs": {"items": {"type": "array", "uniqueItems": enabled}},
+                      "$ref": "#/$defs/items"}
+            expected = Draft202012Validator(schema)
+            actual = RegistryValidator(schema)
+            for rows in ([], [a], [a, b], [a, dict(reversed(list(a.items())))],
+                         [a, dict(a, revision=True)], [a, dict(a, revision=1.0)],
+                         [a, dict(a, extra="x")], [s, t], [s, t, dict(s)],
+                         [s, dict(s, phase="independent-review")], [s, dict(s, record=dict(a, revision=2))],
+                         [a, s, a], [1, True], [1, 1.0], ["a", "a"], [[a], [a]]):
+                self.assertEqual(expected.is_valid(rows), actual.is_valid(rows), rows)
+
+
+class ClaimFileTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [{"claim": {"kind": "claim", "id": key, "revision": 1},
+                      "dependencies": [{"detail": "café"}]} for key in ("a", "b", "c")]
+        self.limit = len(canonical(self.rows[:2]))
+
+    def check(self, parts, *, names=None, paths=None, refs=None):
+        paths = paths or claim_paths("example", len(parts))
+        files = dict(zip(paths, parts, strict=True))
+        names = names or {"qualification.json", *(Path(key).name for key in paths)}
+        report = {"artifacts": [{"path": k, "sha256": digest(v)} for k, v in files.items()],
+                  "claims": refs or [row["claim"] for row in self.rows]}
+
+        def read(entry, prefix):
+            self.assertTrue(entry["path"].startswith(prefix))
+            return files[entry["path"]]
+
+        check_claim_files("example", names, report, read)
+
+    def test_single_file_exact_bytes_and_split_at_whole_rows(self):
+        self.assertEqual(claim_paths("example", 1), ["sces/releases/example/claims.json"])
+        self.assertEqual(claim_parts(self.rows), [canonical(self.rows)])
+        with patch("validate.CLAIM_FILE_BYTES", self.limit):
+            self.assertEqual(claim_parts(self.rows[:2]), [canonical(self.rows[:2])])
+            parts = claim_parts(self.rows)
+            self.assertEqual(parts, [canonical(self.rows[:2]), canonical(self.rows[2:])])
+            self.check(parts)
+        with patch("validate.CLAIM_FILE_BYTES", self.limit - 1):
+            self.assertEqual(len(claim_parts(self.rows)), 3)
+        with patch("validate.CLAIM_FILE_BYTES", len(canonical(self.rows[:1])) - 1):
+            with self.assertRaisesRegex(Invalid, "oversized-claim"):
+                claim_parts(self.rows)
+
+    def test_reject_partial_mixed_and_reordered_parts_even_with_new_digests(self):
+        with patch("validate.CLAIM_FILE_BYTES", self.limit):
+            parts = claim_parts(self.rows)
+            for bad in ([parts[0], parts[0]], [parts[0], canonical([])],
+                        [parts[0], parts[1].rstrip()], parts[::-1],
+                        [canonical(self.rows[:1]), canonical(self.rows[1:])],
+                        [canonical(self.rows), parts[1]]):
+                with self.assertRaises(Invalid):
+                    self.check(bad)
+            with self.assertRaisesRegex(Invalid, "release-artifacts"):
+                self.check(parts, paths=claim_paths("example", 2)[::-1])
+            with self.assertRaisesRegex(Invalid, "release-part-order"):
+                self.check(parts, refs=[row["claim"] for row in reversed(self.rows)])
+            for names in ({"qualification.json", "claims-0001.json"},
+                          {"qualification.json", "claims-0001.json", "claims-0002.json", "claims.json"}):
+                with self.assertRaisesRegex(Invalid, "incomplete-release"):
+                    self.check(parts, names=names)
 
 
 class Fixture:
