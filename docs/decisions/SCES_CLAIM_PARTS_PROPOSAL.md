@@ -89,6 +89,21 @@ The existing 0.2.106 report alone is 20,547,187 bytes. It exceeds the index
 reviewer's 16 MiB aggregate capture limit before the claim data is added.
 Partitioning Git payloads does not resolve that separate review constraint.
 
+## Hosted validation budget
+
+The [License Index evidence job](https://github.com/software-commons/license-index/actions/runs/50425662837/job/155586486670)
+reached the adopted workflow's 15-minute limit during validation of the
+single-file 0.2.106 selection. The job was cancelled without a verdict.
+This proposal gives that repository the same 360-minute job limit as its
+full-history domain check. Other callers retain 15 minutes. The caller
+cannot supply the budget. The validator, history checks, base selection
+and read-only permissions are unchanged by this adjustment.
+
+The workflow participates in the policy digest. The earlier comparison
+above used the earlier manifest. Before adoption, verify the new digest
+and obtain a successful hosted evidence check against the proposed pin.
+The longer limit alone gives no evidence of a successful validation.
+
 ## Adoption and rollback
 
 Changing a policy pin changes the qualification report even when all claim

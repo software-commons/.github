@@ -2,11 +2,11 @@
   "policy": "SCES-1.0",
   "revision_tag": "sces-v1.0-claim-parts-proposal",
   "proposal_sha256": "274e79dc99fe8cf0f2ca5420fc42545fc4f24b2715a6f83d62905fe239d5bbd4",
-  "sha256": "07f6da9a55e8447d926128e548c0c5da6f98976169a6d146a7ec952abc7059af",
+  "sha256": "9fbaaf0ba732c855a2ac498da0c502a352bc6ac407aa4764060c35bd18fd2e84",
   "files": {
     ".gitattributes": "4f3bff76cb90da4c7eb9f25c2699c4e356e0a9457e2aa79e6f0a2742f0a9ca86",
     ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
-    ".github/workflows/sces-validate.yml": "851cdc2e2abda96cf01adc96aefd7e708f1798459ebb0cae14cb65752c49c3b4",
+    ".github/workflows/sces-validate.yml": "1bef5e68fe9dc103018773f82aaf7ebedb81facfe5cdcd27d7093262985f53d0",
     "docs/decisions/EVIDENCE_ARCHITECTURE.md": "2087e9ff0b5bde241bbba6eefdfb5abc9a7681e0b597a380eb4ff25122f8965c",
     "docs/protocols/CODEX_RESEARCH_PROTOCOL.md": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
     "docs/standards/EVIDENCE_STANDARD.md": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
