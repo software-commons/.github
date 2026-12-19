@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 from pathlib import Path
 import re
@@ -102,6 +103,51 @@ def git(root, *args):
     completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
     require(completed.returncode == 0, "git", " ".join(args))
     return completed.stdout
+
+
+def tree_blobs(root, commit, *paths):
+    """Bind names to regular Git blobs at this exact history or input commit."""
+    require(re.fullmatch(r"[0-9a-f]{40}", commit), "tree-commit", commit)
+    listing = git(root, "ls-tree", "-r", "-z", commit, "--", *paths)
+    require(not listing or listing.endswith(b"\0"), "tree-truncated", commit)
+    objects = {}
+    for entry in listing.split(b"\0")[:-1]:
+        header, separator, name = entry.partition(b"\t")
+        match = re.fullmatch(rb"100(?:644|755) blob ([0-9a-f]{40})", header)
+        require(match and separator and name, "tree-blob", commit)
+        path = name.decode("utf-8")
+        require(path not in objects, "tree-duplicate", path)
+        objects[path] = match.group(1)
+    return objects
+
+
+@contextmanager
+def blob_reader(root, objects):
+    """Use one process per pass. Read and verify each blob on every request."""
+    with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as process:
+        def read(path):
+            oid = objects[path]
+            process.stdin.write(oid + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline(128)
+            match = re.fullmatch(rb"([0-9a-f]{40}) blob ([0-9]+)\n", header)
+            require(match and match.group(1) == oid, "blob-header", path)
+            size = int(match.group(2))
+            data = process.stdout.read(size)
+            require(len(data) == size and process.stdout.read(1) == b"\n", "blob-truncated", path)
+            identity = sha1(f"blob {size}\0".encode("ascii"), usedforsecurity=False)
+            identity.update(data)
+            require(identity.hexdigest().encode("ascii") == oid, "blob-identity", path)
+            return data
+        try:
+            yield read
+            process.stdin.close()
+            require(process.stdout.read(1) == b"" and process.wait() == 0, "blob-exit", str(root))
+        finally:
+            if process.poll() is None:
+                process.kill()
 
 
 def policy_bundle(root=POLICY_ROOT):
@@ -699,10 +745,10 @@ class Registry:
         known_releases = set()
         require(re.fullmatch(r"[0-9a-f]{40}", base), "base-commit", str(base))
         prefixes = ("sces/records", "sces/artifacts", "sces/releases", "sces/advisories")
-        paths = git(self.root, "ls-tree", "-r", "-z", "--name-only", base, "--", *prefixes)
-        for path in paths.decode().rstrip("\0").split("\0"):
-            if path:
-                require(self.file(path) == git(self.root, "show", f"{base}:{path}"),
+        paths = tree_blobs(self.root, base, *prefixes)
+        with blob_reader(self.root, paths) as read:
+            for path in paths:
+                require(self.file(path) == read(path),
                         "history-rewrite", path)
                 if path.startswith("sces/releases/"):
                     known_releases.add(path.split("/")[2])
@@ -750,9 +796,7 @@ class Registry:
     def pinned_inputs(self, selection):
         source_commit = selection["source_commit"]
         git(self.root, "merge-base", "--is-ancestor", source_commit, "HEAD")
-        source_paths = set(git(self.root, "ls-tree", "-r", "-z", "--name-only", source_commit, "--",
-                               "sces/adoption.json", "sces/records", "sces/artifacts")
-                           .decode().rstrip("\0").split("\0"))
+        source_paths = tree_blobs(self.root, source_commit, "sces/adoption.json", "sces/records", "sces/artifacts")
         used = {"sces/adoption.json"}
         visited = set()
         pending = [key(ref) for ref in selection["claims"]]
@@ -781,11 +825,11 @@ class Registry:
                 if name in record:
                     pending.append(key(record[name]))
         identities = {}
-        for path in sorted(used):
-            data = self.file(path)
-            require(path in source_paths and data == git(self.root, "show", f"{source_commit}:{path}"),
-                    "unpinned-input", path)
-            identities[path] = digest(data)
+        with blob_reader(self.root, source_paths) as read:
+            for path in sorted(used):
+                data = self.file(path)
+                require(path in source_paths and data == read(path), "unpinned-input", path)
+                identities[path] = digest(data)
         return digest(canonical(identities)), len([p for p in source_paths if p.startswith("sces/records/claim/")])
 
     def build(self, selection, selection_bytes):

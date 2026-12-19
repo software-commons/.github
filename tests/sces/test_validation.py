@@ -1,6 +1,7 @@
 """Synthetic qualifications and adversarial mutations. No fixture attests to a real run."""
 
 from pathlib import Path
+from io import BytesIO
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -8,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "sces"))
-from validate import claim_paths, claim_parts, check_claim_files
+from validate import blob_reader, tree_blobs, claim_paths, claim_parts, check_claim_files
 from validate import Invalid, Registry, canonical, digest, instant, policy_bundle
 
 
@@ -28,6 +29,50 @@ DOMAINS = {
 
 def ref(kind, identifier, revision=1):
     return {"kind": kind, "id": identifier, "revision": revision}
+
+
+class GitTransportTests(unittest.TestCase):
+    def test_tree_rejects_non_regular_duplicate_or_incomplete_entries(self):
+        row = b"100644 blob " + b"a" * 40 + b"\tsces/records/a\0"
+        for bad in (row[:-1], row + row, row.replace(b"100644", b"120000"),
+                    row.replace(b"blob", b"tree"), row.replace(b"\t", b" ")):
+            with self.subTest(bad=bad), patch("validate.git", return_value=bad), self.assertRaises(Invalid):
+                tree_blobs(Path.cwd(), "b" * 40, "sces/records")
+
+    def test_bad_batch_frames_fail_closed(self):
+        oid = b"a" * 40
+        header = oid + b" blob 3\n"
+        for data, message in ((oid + b" missing\n", "blob-header"),
+                              (header.replace(oid, b"b" * 40), "blob-header"),
+                              (header + b"ab", "blob-truncated"),
+                              (header + b"abc!", "blob-truncated"),
+                              (header + b"abc\n", "blob-identity")):
+            with self.subTest(data=data), patch("validate.subprocess.Popen") as spawn:
+                process = spawn.return_value.__enter__.return_value
+                process.stdin, process.stdout = BytesIO(), BytesIO(data)
+                process.poll.return_value = None
+                with self.assertRaisesRegex(Invalid, message), blob_reader(Path.cwd(), {"p": oid}) as read:
+                    read("p")
+                process.kill.assert_called_once()
+
+    def test_binary_and_duplicate_objects_match_git_show_on_each_pass(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def run(*args):
+                return subprocess.check_output(["git", "-C", directory, *args])
+            run("init", "-q")
+            for name, data in (("first", b"a\0b\n"), ("same bytes", b"a\0b\n"), ("empty", b"")):
+                (root / name).write_bytes(data)
+            run("add", ".")
+            run("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                "commit", "-qm", "Synthetic binary fixtures")
+            commit = run("rev-parse", "HEAD").decode().strip()
+            for _ in range(2):
+                objects = tree_blobs(root, commit, ".")
+                self.assertEqual(set(objects), {"first", "same bytes", "empty"})
+                with blob_reader(root, objects) as read:
+                    for name in [*objects, "first"]:
+                        self.assertEqual(read(name), run("show", f"{commit}:{name}"))
 
 
 class EqualityTests(unittest.TestCase):

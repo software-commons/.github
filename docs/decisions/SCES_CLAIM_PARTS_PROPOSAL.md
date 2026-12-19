@@ -136,3 +136,25 @@ a separate resolution before migration.
    a multipart release exists, a single-file reader cannot verify that history.
    Preserve the complete history and use a reviewed compatible fix. Apply the
    existing withdrawal process if the release is invalid.
+
+## Git input checks for large selections
+
+The proposal reads the recursive tree at the exact base or source commit.
+Each history check and each independent build starts a new Git batch process.
+Only regular blob entries are accepted. The reader checks the returned object
+ID, type, length, delimiter, Git object digest and process exit. The validator
+still compares every required byte with the file in the evidence repository.
+The policy continues to use SHA-256 for evidence digests.
+
+On the License Index study tree at `d0026e9ac1176a86b11926f748d5d99de9709c24`,
+one local read of the adoption, records and artifacts trees verified 214,740
+paths and 433,829,030 bytes in 27.3 seconds. The names matched the original
+recursive listing. A sample of 128 evenly spaced paths matched the original
+`git show` bytes by ordered SHA-256 digest. This measurement covers Git input
+only. It excludes record validation, selection and protected review.
+
+Run `python -m unittest discover -s tests/sces -v` from the policy checkout
+to exercise the transport and qualification fixtures. The earlier migration
+measurements apply to their original pins. Before adopting the new bundle,
+repeat the full migration comparison and exercise hosted validation under
+the proposed pin.
