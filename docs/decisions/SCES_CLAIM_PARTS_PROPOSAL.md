@@ -223,3 +223,20 @@ On a local Linux replay of the pinned history, all 2,082 claims and
 4,164 verification records remained unchanged. Building took 41.59 seconds
 and separate verification took 41.30 seconds. All 39 policy tests passed.
 These results do not establish multipart or protected production acceptance.
+
+## Supplemental migration checks
+
+Run `python -m unittest discover -s tests/sces -p test_multipart_migration.py`
+from this proposal checkout. These supplemental CI tests use synthetic
+records and a reduced size limit. They exercise two linked multipart
+publications and the transition from a single file to a linked multipart
+successor. The latter keeps the historical file even when the new limit
+would split it. Rebuilding that release in place must fail.
+
+Changing a dependency without changing its claim reference must fail
+at the artifact digest check. Replacing the digest too must fail when
+the active publication is rebuilt or the committed history is checked.
+Other cases exercise equal-length parts, malformed rows, numbering,
+source and history modes, a changed second read, Git process failures
+and the uniqueness fields. These supplemental tests are bound to the
+proposal commit. They do not change the validator or the bundle digest.
