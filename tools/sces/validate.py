@@ -105,10 +105,10 @@ def git(root, *args):
     return completed.stdout
 
 
-def tree_blobs(root, commit, *paths):
+def tree_blobs(root, commit, *paths, recursive=True):
     """Bind names to regular Git blobs at this exact history or input commit."""
     require(re.fullmatch(r"[0-9a-f]{40}", commit), "tree-commit", commit)
-    listing = git(root, "ls-tree", "-r", "-z", commit, "--", *paths)
+    listing = git(root, "ls-tree", *(("-r",) if recursive else ()), "-z", commit, "--", *paths)
     require(not listing or listing.endswith(b"\0"), "tree-truncated", commit)
     objects = {}
     for entry in listing.split(b"\0")[:-1]:
@@ -746,16 +746,22 @@ class Registry:
         require(re.fullmatch(r"[0-9a-f]{40}", base), "base-commit", str(base))
         prefixes = ("sces/records", "sces/artifacts", "sces/releases", "sces/advisories")
         paths = tree_blobs(self.root, base, *prefixes)
+        # The selection can change between releases. Read the predecessor
+        # from the base only, rejecting a symlink or directory at that path.
+        publication = "sces/publication.json"
+        old = tree_blobs(self.root, base, publication, recursive=False)
+        require(not old or set(old) == {publication}, "previous-selection-path", base)
+        previous = None
+        paths.update(old)
         with blob_reader(self.root, paths) as read:
             for path in paths:
+                if path == publication:
+                    previous = decode(read(path), "previous selection")
+                    continue
                 require(self.file(path) == read(path),
                         "history-rewrite", path)
                 if path.startswith("sces/releases/"):
                     known_releases.add(path.split("/")[2])
-        old = git(self.root, "ls-tree", "--name-only", base, "--", "sces/publication.json")
-        previous = None
-        if old:
-            previous = decode(git(self.root, "show", f"{base}:sces/publication.json"), "previous selection")
         return previous, known_releases
 
     def check_releases(self):

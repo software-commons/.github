@@ -205,3 +205,21 @@ The proposed reader requires regular blobs throughout the scanned source
 prefixes, even for unselected artifacts. A source containing a symlink or
 submodule there can fail before selection. Verify historical input trees
 before migration and preserve their original identities.
+
+## Prior publication identity
+
+The earlier rehearsal read the prior publication by path without checking
+the Git entry mode. A synthetic base with valid selection bytes stored as
+a symbolic link passed that check. The revised proposal requires a regular
+blob at the publication path when present and verifies its object identity
+through the same reader as the retained history. A successor can still
+change the selection. The comparison uses the frozen predecessor even when
+the worktree contains a different publication.
+
+The bundle for this change is
+`c51501970c8543aa098c9200f9754abbdea91b26bb5eb9da236481c717b24ada`.
+The prior hosted result above applies only to its original bundle.
+On a local Linux replay of the pinned history, all 2,082 claims and
+4,164 verification records remained unchanged. Building took 41.59 seconds
+and separate verification took 41.30 seconds. All 39 policy tests passed.
+These results do not establish multipart or protected production acceptance.

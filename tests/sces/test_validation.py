@@ -524,6 +524,29 @@ class EvidenceQualification(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "history-rewrite"):
             f.check(write=False, base=previous)
 
+    def test_predecessor_requires_regular_blob_and_uses_frozen_selection(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        path = "sces/publication.json"
+        f.git("add", path)
+        f.git("commit", "-qm", "Record publication")
+        base = f.git("rev-parse", "HEAD")
+        oid = f.git("rev-parse", f"{base}:{path}")
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        f.put(path, canonical(dict(f.selection, release="successor")))
+        self.assertEqual(registry.check_history(base), (f.selection, set()))
+        f.git("update-index", "--cacheinfo", f"120000,{oid},{path}")
+        f.git("commit", "-qm", "Same selection bytes in a symlink entry")
+        with self.assertRaisesRegex(Invalid, "tree-blob"):
+            registry.check_history(f.git("rev-parse", "HEAD"))
+        f.git("rm", "-f", path)
+        f.put(path + "/child", canonical(f.selection))
+        f.git("add", path)
+        f.git("commit", "-qm", "Directory in place of publication")
+        with self.assertRaisesRegex(Invalid, "tree-blob"):
+            registry.check_history(f.git("rev-parse", "HEAD"))
+
     def test_active_release_cannot_disappear_without_advisory(self):
         f = self.fixture()
         f.reviews()
