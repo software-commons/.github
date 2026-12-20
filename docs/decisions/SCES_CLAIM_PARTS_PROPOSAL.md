@@ -178,7 +178,15 @@ It then runs publication verification again without writing a build.
 The claim array must be identical byte for byte. Only the policy, source,
 selection and input identities may change in the report.
 
-This exercises the 2,082-claim single-file case. It cannot qualify the larger
-multipart selection, issue a protected review or satisfy the required check
-on the License Index pull request. Remove the PR-specific rehearsal workflow
-after collecting the hosted measurement. Keep the script for reproduction.
+The [hosted rehearsal](https://github.com/software-commons/.github/actions/runs/50577456762/job/156062929568)
+at `3333f4bd73be3b5f52b3f396022ea53b03c18011` used Ubuntu 24.04 and Python
+3.12. The job took 86 seconds including setup. Building took 28.75 seconds
+and the separate verification took 29.00 seconds. All 2,082 claims and
+4,164 verification records matched. The policy bundle digest was
+`2a4572c033c4179e5e68b8bdac5c5a4639b024c2598a69b556f88d00937debcc`.
+The temporary workflow is retained in that commit only.
+
+This exercises the single-file case. It cannot qualify the larger multipart
+selection, issue a protected review or satisfy the required check on the
+License Index pull request. The original job timed out, so its completion
+time and the speedup under identical runner conditions are unknown.
