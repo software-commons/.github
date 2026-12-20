@@ -158,3 +158,27 @@ to exercise the transport and qualification fixtures. The earlier migration
 measurements apply to their original pins. Before adopting the new bundle,
 repeat the full migration comparison and exercise hosted validation under
 the proposed pin.
+
+## Hosted comparison for the License Index timeout
+
+The [original validation job](https://github.com/software-commons/license-index/actions/runs/50574456315/job/156053583074)
+reached its 15-minute job limit during publication verification. The separate
+rehearsal on this proposal reads the public License Index tree at
+`a82e4082688871893fce804d1183fbd2589c660a` and checks history against
+`24c7af67661c0af2260ccbd8303cb9232a0a0644`. It runs the proposed validator
+in a disposable clone and leaves both repositories' active pins in place.
+
+To reproduce on Linux, install `tools/sces/requirements.txt` in a virtual
+environment and check out the full License Index history at the first commit
+above. From this policy checkout run
+`python -I -B tests/rehearse_license_index.py /path/to/license-index`.
+The script checks the original report digest, changes the adoption digest
+in a temporary source commit and rebuilds the same selection from that commit.
+It then runs publication verification again without writing a build.
+The claim array must be identical byte for byte. Only the policy, source,
+selection and input identities may change in the report.
+
+This exercises the 2,082-claim single-file case. It cannot qualify the larger
+multipart selection, issue a protected review or satisfy the required check
+on the License Index pull request. Remove the PR-specific rehearsal workflow
+after collecting the hosted measurement. Keep the script for reproduction.
