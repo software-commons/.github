@@ -240,3 +240,28 @@ Other cases exercise equal-length parts, malformed rows, numbering,
 source and history modes, a changed second read, Git process failures
 and the uniqueness fields. These supplemental tests are bound to the
 proposal commit. They do not change the validator or the bundle digest.
+
+## Hosted multipart reproduction
+
+The [Ubuntu 24.04 rehearsal](https://github.com/software-commons/.github/actions/runs/50692085741/job/156421443616)
+at proposal commit `f14e86e422e6d9491ee2c07592045ed5835277ec` used Python
+3.12 and public License Index input `d0026e9ac1176a86b11926f748d5d99de9709c24`.
+The validator built the linked successor in 140.64 seconds. A separate
+process verified it against the explicit predecessor in 145.18 seconds.
+Both numbered files matched their expected SHA-256 digests. All 37,860
+selected references and 75,744 verification summaries matched the frozen
+expectations. The report covered 39,336 registered claims and 41,075
+dependencies.
+
+To reproduce, check out the public input with complete history, install
+the policy requirements and run
+`python -I -B tests/rehearse_multipart.py /path/to/license-index`
+from this proposal checkout. The script derives the selection from
+committed input paths and the 0.2.106 report, checks its digest, changes
+the adoption digest in a temporary repository and discards the build.
+It leaves the input checkout untouched. Time-based evidence checks still
+apply. The one-off workflow is retained in the linked revision only.
+
+This exercises the proposed validator on a hosted runner. It does not
+exercise the consumer's required reusable workflow on a protected merge
+group, approve a policy change or publish the trial selection.
