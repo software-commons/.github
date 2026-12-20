@@ -190,3 +190,18 @@ This exercises the single-file case. It cannot qualify the larger multipart
 selection, issue a protected review or satisfy the required check on the
 License Index pull request. The original job timed out, so its completion
 time and the speedup under identical runner conditions are unknown.
+
+## History assumptions for reproduction
+
+The standalone validator defaults to checking against the current checkout
+when no base is supplied. That cannot establish preservation across a change
+already committed there. Pass the trusted predecessor explicitly. Use a clean
+checkout without Git replacement objects, grafts or inherited Git overrides.
+The rehearsal supplies the frozen predecessor and now clears inherited Git
+settings and disables replacements and grafts for both subprocess layers.
+The recorded hosted run preceded that environment change.
+
+The proposed reader requires regular blobs throughout the scanned source
+prefixes, even for unselected artifacts. A source containing a symlink or
+submodule there can fail before selection. Verify historical input trees
+before migration and preserve their original identities.

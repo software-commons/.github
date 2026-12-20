@@ -1,6 +1,7 @@
 """Read only the pinned public Git objects. Never run the index's code or push a ref."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,8 +22,13 @@ def rehearse(repo):
     if not __debug__:
         raise RuntimeError("verification requires assertions")
 
+    # Apply the same object and ancestry rules to the validator's own Git
+    # subprocesses as to our direct reads, including when launched by a hook.
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)
+
     def git(*args, cwd=repo):
-        return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=cwd)
+        return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=cwd, env=env)
 
     def frozen(path):
         return git("cat-file", "blob", HEAD + ":" + path)
@@ -61,7 +67,7 @@ def rehearse(repo):
                    "--repo", str(study), "--repository", "software-commons/license-index", "--base", BASE]
         for flags in (["--write-build"], []):
             start = monotonic()
-            subprocess.run(command + flags, cwd=study, check=True)
+            subprocess.run(command + flags, cwd=study, check=True, env=env)
             print("build" if flags else "verify", round(monotonic() - start, 2), "seconds", flush=True)
         after = json.loads((study / report).read_bytes())
         assert (study / claims).read_bytes() == frozen(claims)
