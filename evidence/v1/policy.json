@@ -2,7 +2,7 @@
   "policy": "SCES-1.0",
   "revision_tag": "sces-v1.0-claim-parts-proposal",
   "proposal_sha256": "274e79dc99fe8cf0f2ca5420fc42545fc4f24b2715a6f83d62905fe239d5bbd4",
-  "sha256": "cbbb36fbe8d591ccfe4d89fa172a0ff77cca31801fcba05d8402ab577d180bd0",
+  "sha256": "f15e6b4fc73b7436647fc7f224a9dfd816c316acb48ec9ef9fd0e38f7510725b",
   "files": {
     ".gitattributes": "4f3bff76cb90da4c7eb9f25c2699c4e356e0a9457e2aa79e6f0a2742f0a9ca86",
     ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
@@ -16,8 +16,8 @@
     "templates/SCES_RESEARCH_TASK.md": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
     "templates/sces-adoption.json": "589840a5bad2c06ed4c81bfc5a073cbe029fa425a9858412049f6164b626236e",
     "templates/sces-ci.yml": "5b283eda430472a4f4271b25b14830903ea96e4bdf68741367aa3f8832a92257",
-    "tests/sces/test_validation.py": "e6b495604f6e3c65a35aa8a9b7c4e9761a331d9be6bc0401a273c2d298ee65f3",
+    "tests/sces/test_validation.py": "45f3c98e4030873902d9d5c5969e3f74bd4b724b6f24d8c18549abc0cd522a70",
     "tools/sces/requirements.txt": "116d67c0ffddfa016dba2b974c9b12a98e5a4ea9dbbc4e29e3fd43b9e41eab5b",
-    "tools/sces/validate.py": "b0d09504511413b68896f35a52f4f106de675141bfa165ff77f226bb555d90ed"
+    "tools/sces/validate.py": "727500623a14dd9b7219d79d724f8d5d635236582d6d17dac0a130713ab9aa17"
   }
 }

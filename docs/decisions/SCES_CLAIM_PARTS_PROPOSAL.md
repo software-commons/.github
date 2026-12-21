@@ -43,10 +43,10 @@ objects, grafts and global and system configuration for each Git process.
 Use a trusted local checkout and an authenticated predecessor. These controls
 cannot authenticate the repository or its local configuration. Without an
 explicit base, Git must resolve HEAD or confirm an unborn local branch in
-a repository without refs. Access errors stop validation.
+a repository without refs. Access errors and warnings during empty-history discovery stop validation.
 
 The current candidate bundle is
-`cbbb36fbe8d591ccfe4d89fa172a0ff77cca31801fcba05d8402ab577d180bd0`.
+`f15e6b4fc73b7436647fc7f224a9dfd816c316acb48ec9ef9fd0e38f7510725b`.
 Earlier rehearsal results below apply to their recorded revisions only.
 
 ## Same-evidence comparison

@@ -301,6 +301,21 @@ class EvidenceQualification(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "missing HEAD"):
             registry.check_history(None)
 
+    def test_unborn_history_requires_clean_ref_enumeration(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        with TemporaryDirectory() as folder:
+            registry.root = Path(folder)
+            subprocess.run(["git", "-C", folder, "init", "-q"], check=True)
+            self.assertEqual(registry.check_history(None), (None, set()))
+            broken = registry.root / ".git/refs/heads/damaged"
+            broken.parent.mkdir(parents=True, exist_ok=True)
+            broken.write_bytes(b"invalid\n")
+            with self.assertRaises(Invalid):
+                registry.check_history(None)
+
     def test_deep_mixed_items_fit_the_decoder_depth(self):
         from validate import RegistryValidator, decode
         depth = min(550, sys.getrecursionlimit() - 100)

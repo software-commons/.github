@@ -105,13 +105,16 @@ def git_environment():
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith("GIT_")}
     env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_NOSYSTEM="1",
-               GIT_CONFIG_GLOBAL=os.devnull, GIT_GRAFT_FILE=os.devnull)
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_GRAFT_FILE=os.devnull,
+               GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="advice.graftFileDeprecated",
+               GIT_CONFIG_VALUE_0="false")
     return env
 
 
-def git(root, *args):
+def git(root, *args, quiet_required=False):
     completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True, env=git_environment())
     require(completed.returncode == 0, "git", " ".join(args))
+    require(not quiet_required or not completed.stderr, "git", "uncertain history discovery")
     return completed.stdout
 
 
@@ -785,9 +788,10 @@ class Registry:
             if current.returncode:
                 # Only an empty repository with an unborn local branch may
                 # start without a predecessor. Git access failures are fatal.
-                require(current.returncode == 1, "git", "cannot resolve HEAD")
-                branch = git(self.root, "symbolic-ref", "HEAD").strip()
-                require(branch.startswith(b"refs/heads/") and not git(self.root, "for-each-ref"),
+                require(current.returncode == 1 and not current.stderr, "git", "cannot resolve HEAD")
+                branch = git(self.root, "symbolic-ref", "HEAD", quiet_required=True).strip()
+                require(branch.startswith(b"refs/heads/") and not git(
+                    self.root, "for-each-ref", "--count=1", quiet_required=True),
                         "git", "missing HEAD in nonempty repository")
                 return None, set()
             base = current.stdout.decode().strip()
