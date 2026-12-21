@@ -114,3 +114,55 @@ class ReaderCompatibilityTests(unittest.TestCase):
         registry = Registry(f.root, f.policy, NOW, synthetic=True)
         with self.assertRaisesRegex(Invalid, "history-rewrite"):
             registry.check_history(base)
+
+    def test_unused_frozen_entries_are_checked_even_with_clean_base(self):
+        for mode in ("100644", "120000", "160000"):
+            with self.subTest(mode=mode):
+                f = self.fixture()
+                f.reviews()
+                f.freeze()
+                path = "sces/artifacts/unused"
+                oid = (f.git("rev-parse", "HEAD") if mode == "160000"
+                       else f.git("hash-object", "-w", "sces/adoption.json"))
+                f.git("update-index", "--add", "--cacheinfo", f"{mode},{oid},{path}")
+                f.git("commit", "-qm", "Freeze unused source entry")
+                source = f.git("rev-parse", "HEAD")
+                f.git("update-index", "--force-remove", "--", path)
+                f.git("commit", "-qm", "Remove unused entry from later base")
+                registry = Registry(f.root, f.policy, NOW, synthetic=True)
+                registry.check_history(f.git("rev-parse", "HEAD"))
+                selection = dict(f.selection, source_commit=source)
+                if mode == "100644":
+                    self.assertEqual(registry.pinned_inputs(selection),
+                                     registry.pinned_inputs(f.selection))
+                else:
+                    with self.assertRaisesRegex(Invalid, "tree-blob"):
+                        registry.pinned_inputs(selection)
+
+    def test_snapshot_alone_cannot_detect_committed_history_loss(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        path = "sces/artifacts/retained-extra.txt"
+        f.put(path, b"retained artifact\n")
+        f.git("add", path)
+        f.git("commit", "-qm", "Retain artifact")
+        base = f.git("rev-parse", "HEAD")
+        f.git("rm", "-q", path)
+        f.git("commit", "-qm", "Simulate committed deletion")
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        registry.check_history(None)
+        with self.assertRaisesRegex(Invalid, "missing-file"):
+            registry.check_history(base)
+
+    def test_fresh_reader_rechecks_live_bytes_after_snapshot(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        registry.pinned_inputs(f.selection)
+        path = "sces/adoption.json"
+        f.put(path, (f.root / path).read_bytes() + b"\n")
+        fresh = Registry(f.root, f.policy, NOW, synthetic=True)
+        with self.assertRaisesRegex(Invalid, "unpinned-input"):
+            fresh.pinned_inputs(f.selection)

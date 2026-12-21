@@ -265,3 +265,19 @@ apply. The one-off workflow is retained in the linked revision only.
 This exercises the proposed validator on a hosted runner. It does not
 exercise the consumer's required reusable workflow on a protected merge
 group, approve a policy change or publish the trial selection.
+
+## Reader migration and verification limits
+
+Compared with PR #5, the source scan also rejects unused symlinks and
+gitlinks. The predecessor publication must likewise be a regular blob.
+For a `tree-blob` error, inspect `git ls-tree -r <commit> -- sces` at the
+reported commit for modes other than 100644 and 100755. The reader
+requires 40-character Git object IDs throughout.
+
+When an event has no predecessor or an all-zero predecessor, the workflow
+omits `--base`. Checking against HEAD can detect local edits but misses a
+deletion already committed there. Supply an independently trusted predecessor
+for migration and protected history checks. Keep the checkout immutable
+during validation. Repeated builds on one Registry reread Git blobs but
+share cached worktree bytes and parsed records. Verify in a fresh process
+against the same explicit predecessor before claiming reproduction.
