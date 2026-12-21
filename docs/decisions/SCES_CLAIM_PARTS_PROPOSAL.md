@@ -1,8 +1,9 @@
 # Proposed decision on large SCES claim sets
 
-This proposal is open for review. The existing policy pins and historical
-reports remain in force. This document records migration evidence and does
-not adopt a revision or authorize a release.
+The [implementation proposal](https://github.com/software-commons/.github/pull/6)
+merged at `6180f6bd7c62f230df7fb224363606ca1dde4426`. The next step is
+review of the release candidate below. Existing policy pins and historical
+reports remain in force. This document does not authorize publication.
 
 ## Problem and proposed change
 
@@ -45,8 +46,24 @@ cannot authenticate the repository or its local configuration. Without an
 explicit base, Git must resolve HEAD or confirm an unborn local branch in
 a repository without refs. Access errors and warnings during empty-history discovery stop validation.
 
-The current candidate bundle is
+## Release candidate
+
+The implementation proposal used bundle
 `f15e6b4fc73b7436647fc7f224a9dfd816c316acb48ec9ef9fd0e38f7510725b`.
+The proposed `sces-v1.0.1` release uses bundle
+`d513ff971cfde0ca60c88f4c7ee87110872517bfb31788371b422450e9636267`.
+The only changed entry in the bundle is the adoption guide. It now directs
+maintainers to the authorized release matching the manifest instead of
+always naming the original tag. The validator and workflow are unchanged
+from the implementation proposal. The two rehearsal scripts pin the new
+digest so they test the candidate they run against.
+
+Before publishing, verify the exact protected revision, its qualification
+check and release authority. Preserve `sces-v1.0` and verify the new release
+ref resolves to the reviewed commit. A consumer still needs the coordinated
+adoption and linked successor described below. This proposal does not
+change the SCIRS baseline or migrate consumers automatically.
+
 Earlier rehearsal results below apply to their recorded revisions only.
 
 ## Same-evidence comparison
