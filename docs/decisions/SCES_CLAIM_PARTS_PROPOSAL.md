@@ -41,10 +41,12 @@ Smaller mixed arrays retain the schema validator's equality checks.
 The validator clears inherited Git variables and disables replacement
 objects, grafts and global and system configuration for each Git process.
 Use a trusted local checkout and an authenticated predecessor. These controls
-cannot authenticate the repository or its local configuration.
+cannot authenticate the repository or its local configuration. Without an
+explicit base, Git must resolve HEAD or confirm an unborn local branch in
+a repository without refs. Access errors stop validation.
 
 The current candidate bundle is
-`44e18a71241088a92ce48ef542ccd11addebb6a3978cf8019ed0826db4f74cc2`.
+`cbbb36fbe8d591ccfe4d89fa172a0ff77cca31801fcba05d8402ab577d180bd0`.
 Earlier rehearsal results below apply to their recorded revisions only.
 
 ## Same-evidence comparison

@@ -276,17 +276,24 @@ def summary_key(value):
 
 
 def json_key(value):
-    # Exact equality for decoded JSON, including unordered object members.
-    # Tag booleans separately because Python equates True with 1.
-    if type(value) is dict:
-        return dict, frozenset((k, json_key(v)) for k, v in value.items())
-    if type(value) is list:
-        return list, tuple(map(json_key, value))
-    if type(value) is bool:
-        return bool, value
-    if type(value) is int or (type(value) is float and value.is_integer()):
-        return int, hex(int(value))
-    return value
+    # A flat, typed prefix sequence avoids recursion on deep decoded values.
+    # Mark container lengths and sort object names to preserve JSON equality.
+    tokens = []
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if type(item) is dict:
+            tokens.append((dict, len(item)))
+            for name in sorted(item, reverse=True):
+                pending.extend((item[name], name))
+        elif type(item) is list:
+            tokens.append((list, len(item)))
+            pending.extend(reversed(item))
+        elif type(item) is int or (type(item) is float and item.is_integer()):
+            tokens.append((int, hex(int(item))))
+        else:
+            tokens.append((type(item), item))
+    return tuple(tokens)
 
 
 def unique_items(validator, enabled, instance, schema):
@@ -772,10 +779,16 @@ class Registry:
         return origins
 
     def check_history(self, base):
-        if not base:
-            current = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--verify", "HEAD"],
+        if base is None:
+            current = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--verify", "--quiet", "HEAD"],
                                      capture_output=True, env=git_environment())
             if current.returncode:
+                # Only an empty repository with an unborn local branch may
+                # start without a predecessor. Git access failures are fatal.
+                require(current.returncode == 1, "git", "cannot resolve HEAD")
+                branch = git(self.root, "symbolic-ref", "HEAD").strip()
+                require(branch.startswith(b"refs/heads/") and not git(self.root, "for-each-ref"),
+                        "git", "missing HEAD in nonempty repository")
                 return None, set()
             base = current.stdout.decode().strip()
         known_releases = set()

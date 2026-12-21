@@ -289,6 +289,27 @@ class EvidenceQualification(unittest.TestCase):
                 with blob_reader(f.root, entries) as read:
                     self.assertEqual(read(path), expected)
 
+    def test_history_discovery_does_not_treat_failed_git_as_empty(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        registry = Registry(f.root, f.policy, NOW, synthetic=True)
+        with patch("validate.subprocess.run", return_value=subprocess.CompletedProcess([], 128)):
+            with self.assertRaisesRegex(Invalid, "cannot resolve HEAD"):
+                registry.check_history(None)
+        f.git("symbolic-ref", "HEAD", "refs/heads/unborn-test")
+        with self.assertRaisesRegex(Invalid, "missing HEAD"):
+            registry.check_history(None)
+
+    def test_deep_mixed_items_fit_the_decoder_depth(self):
+        from validate import RegistryValidator, decode
+        depth = min(550, sys.getrecursionlimit() - 100)
+        nested = b'{"x":' * depth + b"null" + b"}" * depth
+        rows = decode(b"[" + b"".join(b"%d," % n for n in range(63)) + nested + b"]", "deep")
+        validator = RegistryValidator({"uniqueItems": True})
+        self.assertTrue(validator.is_valid(rows))
+        self.assertFalse(validator.is_valid(rows + [decode(nested, "copy")]))
+
     def test_large_invalid_revisions_do_not_collapse_into_one_hash_bucket(self):
         from validate import RegistryValidator, json_key, reference_key
         numbers = [i * sys.hash_info.modulus for i in range(1, 4097)]
