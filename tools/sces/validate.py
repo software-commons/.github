@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -14,7 +16,8 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+from jsonschema.validators import extend
 
 
 POLICY = "SCES-1.0"
@@ -97,10 +100,67 @@ def read_file(root, relative):
     return path.read_bytes()
 
 
-def git(root, *args):
-    completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+def git_environment():
+    # Bind every lookup to the requested checkout and its original objects.
+    env = {key: value for key, value in os.environ.items()
+           if not key.upper().startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_NOSYSTEM="1",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_GRAFT_FILE=os.devnull,
+               GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="advice.graftFileDeprecated",
+               GIT_CONFIG_VALUE_0="false")
+    return env
+
+
+def git(root, *args, quiet_required=False):
+    completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True, env=git_environment())
     require(completed.returncode == 0, "git", " ".join(args))
+    require(not quiet_required or not completed.stderr, "git", "uncertain history discovery")
     return completed.stdout
+
+
+def tree_blobs(root, commit, *paths, recursive=True):
+    """Bind names to regular Git blobs at this exact history or input commit."""
+    require(re.fullmatch(r"[0-9a-f]{40}", commit), "tree-commit", commit)
+    listing = git(root, "ls-tree", *(("-r",) if recursive else ()), "-z", commit, "--", *paths)
+    require(not listing or listing.endswith(b"\0"), "tree-truncated", commit)
+    objects = {}
+    for entry in listing.split(b"\0")[:-1]:
+        header, separator, name = entry.partition(b"\t")
+        match = re.fullmatch(rb"100(?:644|755) blob ([0-9a-f]{40})", header)
+        require(match and separator and name, "tree-blob", commit)
+        path = name.decode("utf-8")
+        require(path not in objects, "tree-duplicate", path)
+        objects[path] = match.group(1)
+    return objects
+
+
+@contextmanager
+def blob_reader(root, objects):
+    """Use one process per pass. Read and verify each blob on every request."""
+    with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, env=git_environment()) as process:
+        def read(path):
+            oid = objects[path]
+            process.stdin.write(oid + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline(128)
+            match = re.fullmatch(rb"([0-9a-f]{40}) blob ([0-9]+)\n", header)
+            require(match and match.group(1) == oid, "blob-header", path)
+            size = int(match.group(2))
+            data = process.stdout.read(size)
+            require(len(data) == size and process.stdout.read(1) == b"\n", "blob-truncated", path)
+            identity = sha1(f"blob {size}\0".encode("ascii"), usedforsecurity=False)
+            identity.update(data)
+            require(identity.hexdigest().encode("ascii") == oid, "blob-identity", path)
+            return data
+        try:
+            yield read
+            process.stdin.close()
+            require(process.stdout.read(1) == b"" and process.wait() == 0, "blob-exit", str(root))
+        finally:
+            if process.poll() is None:
+                process.kill()
 
 
 def policy_bundle(root=POLICY_ROOT):
@@ -135,6 +195,142 @@ def acyclic(graph, code):
                     stack.append((child, iter(graph.get(child, ()))))
 
 
+# Leave room below the hosting limit. Never split an individual claim or
+# separate it from its dependency list.
+CLAIM_FILE_BYTES = 96 * 1024 * 1024
+
+
+def claim_parts(rows):
+    parts = []
+    pending = []
+    size = 3  # brackets and final LF
+    for row in rows:
+        item = canonical(row)[:-1]
+        require(len(item) + 3 <= CLAIM_FILE_BYTES, "oversized-claim", "single claim and dependencies")
+        if size + bool(pending) + len(item) > CLAIM_FILE_BYTES:
+            parts.append(b"[" + b",".join(pending) + b"]\n")
+            pending = []
+            size = 3
+        size += bool(pending) + len(item)
+        pending.append(item)
+    parts.append(b"[" + b",".join(pending) + b"]\n")
+    require(len(parts) <= 9999, "release-parts", "too many claim files")
+    return parts
+
+
+def claim_paths(release, count):
+    require(1 <= count <= 9999, "release-parts", release)
+    stem = f"sces/releases/{release}/claims"
+    if count == 1:
+        return [stem + ".json"]
+    return [f"{stem}-{number:04d}.json" for number in range(1, count + 1)]
+
+
+def check_claim_files(release, names, report, artifact):
+    descriptors = report["artifacts"]
+    expected = claim_paths(release, len(descriptors))
+    require([entry["path"] for entry in descriptors] == expected, "release-artifacts", release)
+    require(names == {"qualification.json", *(path.rsplit("/", 1)[1] for path in expected)},
+            "incomplete-release", release)
+    if len(expected) == 1:
+        # Original releases retain their original artifact and digest.
+        artifact(descriptors[0], "sces/releases/")
+        return
+    refs = []
+    previous_size = None
+    for entry in descriptors:
+        data = artifact(entry, "sces/releases/")
+        require(len(data) <= CLAIM_FILE_BYTES, "release-part-size", entry["path"])
+        rows = decode(data, entry["path"])
+        require(isinstance(rows, list) and rows and canonical(rows) == data,
+                "release-part-format", entry["path"])
+        if previous_size is not None:
+            # A separator plus the first item occupies exactly its canonical
+            # length including LF. The previous file must be full.
+            require(previous_size + len(canonical(rows[0])) > CLAIM_FILE_BYTES,
+                    "release-part-boundary", entry["path"])
+        previous_size = len(data)
+        for row in rows:
+            require(isinstance(row, dict) and set(row) == {"claim", "dependencies"}
+                    and isinstance(row["claim"], dict) and isinstance(row["dependencies"], list),
+                    "release-part-row", entry["path"])
+            refs.append({field: row["claim"].get(field) for field in ("kind", "id", "revision")})
+    require(canonical(refs) == canonical(report["claims"]), "release-part-order", release)
+
+
+def reference_key(value):
+    if (type(value) is dict and value.keys() == {"kind", "id", "revision"}
+            and type(value["kind"]) is str and type(value["id"]) is str
+            and type(value["revision"]) is int):
+        # A malformed out-of-range revision still reaches uniqueItems.
+        # Hash its exact spelling to avoid modular integer hash collisions.
+        return value["kind"], value["id"], hex(value["revision"])
+    return None
+
+
+def summary_key(value):
+    fields = ("phase", "execution", "result", "record_sha256")
+    if (type(value) is dict and value.keys() == {"record", *fields}
+            and all(type(value[key]) is str for key in fields)):
+        ref = reference_key(value["record"])
+        if ref is not None:
+            return ref, *(value[key] for key in fields)
+    return None
+
+
+def json_key(value):
+    # A flat, typed prefix sequence avoids recursion on deep decoded values.
+    # Mark container lengths and sort object names to preserve JSON equality.
+    tokens = []
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if type(item) is dict:
+            tokens.append((dict, len(item)))
+            for name in sorted(item, reverse=True):
+                pending.extend((item[name], name))
+        elif type(item) is list:
+            tokens.append((list, len(item)))
+            pending.extend(reversed(item))
+        elif type(item) is int or (type(item) is float and item.is_integer()):
+            tokens.append((int, hex(int(item))))
+        else:
+            tokens.append((type(item), item))
+    return tuple(tokens)
+
+
+def unique_items(validator, enabled, instance, schema):
+    # Exact tuples include every field and preserve JSON equality on these
+    # homogeneous shapes. One malformed record must not force pairwise checks.
+    if enabled and type(instance) is list and len(instance) >= 2:
+        key = reference_key if reference_key(instance[0]) is not None else summary_key
+        seen = set()
+        for value in instance:
+            identity = key(value)
+            if identity is None:
+                if len(instance) < 64:
+                    break
+                # Restart with a common representation for the entire array.
+                seen.clear()
+                for item in instance:
+                    exact = json_key(item)
+                    if exact in seen:
+                        yield ValidationError("duplicate JSON array item")
+                        return
+                    seen.add(exact)
+                return
+            if identity in seen:
+                yield ValidationError("duplicate registry reference or verification summary")
+                return
+            seen.add(identity)
+        else:
+            return
+    yield from Draft202012Validator.VALIDATORS["uniqueItems"](validator, enabled, instance, schema)
+
+
+RegistryValidator = extend(Draft202012Validator, {"uniqueItems": unique_items})
+
+
 class Registry:
     def __init__(self, root, policy_sha, now, *, synthetic=False, repository=None):
         self.root = root.resolve()
@@ -167,7 +363,7 @@ class Registry:
     def schema_check(self, name, value, label):
         if name not in self.validators:
             schema = {"$defs": self.schema["$defs"], "$ref": f"#/$defs/{name}"}
-            self.validators[name] = Draft202012Validator(schema, format_checker=FormatChecker())
+            self.validators[name] = RegistryValidator(schema, format_checker=FormatChecker())
         errors = list(self.validators[name].iter_errors(value))
         if errors:
             error = errors[0]
@@ -586,26 +782,39 @@ class Registry:
         return origins
 
     def check_history(self, base):
-        if not base:
-            current = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--verify", "HEAD"],
-                                     capture_output=True)
+        if base is None:
+            current = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--verify", "--quiet", "HEAD"],
+                                     capture_output=True, env=git_environment())
             if current.returncode:
+                # Only an empty repository with an unborn local branch may
+                # start without a predecessor. Git access failures are fatal.
+                require(current.returncode == 1 and not current.stderr, "git", "cannot resolve HEAD")
+                branch = git(self.root, "symbolic-ref", "HEAD", quiet_required=True).strip()
+                require(branch.startswith(b"refs/heads/") and not git(
+                    self.root, "for-each-ref", "--count=1", quiet_required=True),
+                        "git", "missing HEAD in nonempty repository")
                 return None, set()
             base = current.stdout.decode().strip()
         known_releases = set()
         require(re.fullmatch(r"[0-9a-f]{40}", base), "base-commit", str(base))
         prefixes = ("sces/records", "sces/artifacts", "sces/releases", "sces/advisories")
-        paths = git(self.root, "ls-tree", "-r", "-z", "--name-only", base, "--", *prefixes)
-        for path in paths.decode().rstrip("\0").split("\0"):
-            if path:
-                require(self.file(path) == git(self.root, "show", f"{base}:{path}"),
+        paths = tree_blobs(self.root, base, *prefixes)
+        # The selection can change between releases. Read the predecessor
+        # from the base only, rejecting a symlink or directory at that path.
+        publication = "sces/publication.json"
+        old = tree_blobs(self.root, base, publication, recursive=False)
+        require(not old or set(old) == {publication}, "previous-selection-path", base)
+        previous = None
+        paths.update(old)
+        with blob_reader(self.root, paths) as read:
+            for path in paths:
+                if path == publication:
+                    previous = decode(read(path), "previous selection")
+                    continue
+                require(self.file(path) == read(path),
                         "history-rewrite", path)
                 if path.startswith("sces/releases/"):
                     known_releases.add(path.split("/")[2])
-        old = git(self.root, "ls-tree", "--name-only", base, "--", "sces/publication.json")
-        previous = None
-        if old:
-            previous = decode(git(self.root, "show", f"{base}:sces/publication.json"), "previous selection")
         return previous, known_releases
 
     def check_releases(self):
@@ -613,20 +822,17 @@ class Registry:
         by_release = defaultdict(set)
         for path in self.scan("sces/releases"):
             parts = path.split("/")
-            require(len(parts) == 4 and parts[-1] in {"claims.json", "qualification.json"},
+            require(len(parts) == 4 and re.fullmatch(r"(?:claims(?:-[0-9]{4})?|qualification)\.json", parts[-1]),
                     "release-file", path)
             by_release[parts[-2]].add(parts[-1])
         for release, names in by_release.items():
-            require(names == {"claims.json", "qualification.json"}, "incomplete-release", release)
+            require("qualification.json" in names and len(names) >= 2, "incomplete-release", release)
             path = f"sces/releases/{release}/qualification.json"
             report = self.json_file(path, "qualification")
             require(report["release"] == release and report["repository"] == self.adoption["repository"] and
                     report["synthetic"] == (self.adoption["mode"] == "synthetic") and
                     self.file(path) == canonical(report), "release-report", release)
-            require([item["path"] for item in report["artifacts"]] ==
-                    [f"sces/releases/{release}/claims.json"], "release-artifacts", release)
-            for artifact in report["artifacts"]:
-                self.artifact(artifact, "sces/releases/")
+            check_claim_files(release, names, report, self.artifact)
             reports[release] = report
         return reports
 
@@ -649,9 +855,7 @@ class Registry:
     def pinned_inputs(self, selection):
         source_commit = selection["source_commit"]
         git(self.root, "merge-base", "--is-ancestor", source_commit, "HEAD")
-        source_paths = set(git(self.root, "ls-tree", "-r", "-z", "--name-only", source_commit, "--",
-                               "sces/adoption.json", "sces/records", "sces/artifacts")
-                           .decode().rstrip("\0").split("\0"))
+        source_paths = tree_blobs(self.root, source_commit, "sces/adoption.json", "sces/records", "sces/artifacts")
         used = {"sces/adoption.json"}
         visited = set()
         pending = [key(ref) for ref in selection["claims"]]
@@ -680,11 +884,11 @@ class Registry:
                 if name in record:
                     pending.append(key(record[name]))
         identities = {}
-        for path in sorted(used):
-            data = self.file(path)
-            require(path in source_paths and data == git(self.root, "show", f"{source_commit}:{path}"),
-                    "unpinned-input", path)
-            identities[path] = digest(data)
+        with blob_reader(self.root, source_paths) as read:
+            for path in sorted(used):
+                data = self.file(path)
+                require(path in source_paths and data == read(path), "unpinned-input", path)
+                identities[path] = digest(data)
         return digest(canonical(identities)), len([p for p in source_paths if p.startswith("sces/records/claim/")])
 
     def build(self, selection, selection_bytes):
@@ -716,14 +920,14 @@ class Registry:
                       "research_cutoff", "evaluated_at", "limitations", "exclusions")
         report = {name: selection[name] for name in properties}
         stem = f"sces/releases/{selection['release']}"
-        claims_path = f"{stem}/claims.json"
-        claims = canonical(claim_data)
+        parts = claim_parts(claim_data)
+        payloads = dict(zip(claim_paths(selection["release"], len(parts)), parts, strict=True))
         report.update(
             policy=POLICY, policy_sha256=self.adoption["policy_sha256"],
             repository=self.adoption["repository"], synthetic=self.adoption["mode"] == "synthetic",
             review_kind="separate-codex-executions", outcome="structure-and-recorded-review-qualified",
             selection_sha256=digest(selection_bytes), inputs_sha256=inputs,
-            artifacts=[{"path": claims_path, "sha256": digest(claims)}],
+            artifacts=[{"path": path, "sha256": digest(blob)} for path, blob in payloads.items()],
             claims=sorted(selection["claims"], key=key), verifications=verification_summary,
             coverage={"selected": len(identities), "registered": registered,
                       "dependencies": sum(len(self.edges[identity]) for identity in self.active_reviews)},
@@ -733,7 +937,7 @@ class Registry:
         if "previous_report" in selection:
             report["previous_report"] = selection["previous_report"]
         self.schema_check("qualification", report, "generated report")
-        return {claims_path: claims, f"{stem}/qualification.json": canonical(report)}
+        return {**payloads, f"{stem}/qualification.json": canonical(report)}
 
     def validate_publication(self, *, write=False, base=None):
         previous, known_releases = self.check_history(base)
