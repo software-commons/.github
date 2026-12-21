@@ -2,6 +2,8 @@
 
 The [evidence standard](EVIDENCE_STANDARD.md) applies to each Software Commons index. For a new adoption, use an authorized published policy revision. Match its protected Git tag to the revision_tag field in the manifest and verify the resolved commit before pinning it. A proposal or a merge alone does not authorize publication. Keep the previous release available for historical verification. Inspect `evidence/v1/policy.json` at that commit for the exact bundle digest and file hashes. Pin the full commit SHA in the index workflow and repository agent instructions.
 
+Check the evidence baseline in the applicable [Index Repository Standard](INDEX_REPOSITORY_STANDARD.md). If the proposed bundle differs, record the required compatibility decision or baseline amendment through shared governance before claiming conformity. Publication alone does not change that baseline.
+
 Software Commons research programs can use the same registry and workflow under their own repository names.
 
 ## Bootstrap an index

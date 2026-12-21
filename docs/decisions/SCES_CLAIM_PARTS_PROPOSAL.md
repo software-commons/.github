@@ -51,7 +51,7 @@ a repository without refs. Access errors and warnings during empty-history disco
 The implementation proposal used bundle
 `f15e6b4fc73b7436647fc7f224a9dfd816c316acb48ec9ef9fd0e38f7510725b`.
 The proposed `sces-v1.0.1` release uses bundle
-`d513ff971cfde0ca60c88f4c7ee87110872517bfb31788371b422450e9636267`.
+`94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d`.
 The only changed entry in the bundle is the adoption guide. It now directs
 maintainers to the authorized release matching the manifest instead of
 always naming the original tag. The validator and workflow are unchanged

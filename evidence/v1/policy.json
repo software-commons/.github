@@ -2,7 +2,7 @@
   "policy": "SCES-1.0",
   "revision_tag": "sces-v1.0.1",
   "proposal_sha256": "274e79dc99fe8cf0f2ca5420fc42545fc4f24b2715a6f83d62905fe239d5bbd4",
-  "sha256": "d513ff971cfde0ca60c88f4c7ee87110872517bfb31788371b422450e9636267",
+  "sha256": "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d",
   "files": {
     ".gitattributes": "4f3bff76cb90da4c7eb9f25c2699c4e356e0a9457e2aa79e6f0a2742f0a9ca86",
     ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
@@ -10,7 +10,7 @@
     "docs/decisions/EVIDENCE_ARCHITECTURE.md": "2087e9ff0b5bde241bbba6eefdfb5abc9a7681e0b597a380eb4ff25122f8965c",
     "docs/protocols/CODEX_RESEARCH_PROTOCOL.md": "257e11de064cdc5fd19a0ccdf989fd461d5377fc0870f693d1c433ff380ad8d6",
     "docs/standards/EVIDENCE_STANDARD.md": "0e3d95d3acea861e9e2126cb23ddf2e950afba6b6681cb263112400492cee62e",
-    "docs/standards/SCES_ADOPTION.md": "31185caf123d76287ff72be441fabe6a6ca1ad5018efa358e67a36788f69b285",
+    "docs/standards/SCES_ADOPTION.md": "9a5913dad7263e9fd950f740770c0b6f6de8a503b6dbca2f54aae322b2bcc633",
     "evidence/v1/contracts.schema.json": "574956395247de677332da8e2cec19453bd34cf0497b40c31280b202cfd8630c",
     "templates/SCES_AGENTS.md": "675e1e204e785226ac8496db8cf139cc3fd79b7f049d5873ae96292878e03afd",
     "templates/SCES_RESEARCH_TASK.md": "fc91a3ae2a26894a2f08575140cbb14c6df0a557b1a955857124589b3909e27c",
