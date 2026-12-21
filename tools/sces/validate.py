@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha1, sha256
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -99,8 +100,17 @@ def read_file(root, relative):
     return path.read_bytes()
 
 
+def git_environment():
+    # Bind every lookup to the requested checkout and its original objects.
+    env = {key: value for key, value in os.environ.items()
+           if not key.upper().startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_NOSYSTEM="1",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_GRAFT_FILE=os.devnull)
+    return env
+
+
 def git(root, *args):
-    completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+    completed = subprocess.run(["git", "-C", str(root), *args], capture_output=True, env=git_environment())
     require(completed.returncode == 0, "git", " ".join(args))
     return completed.stdout
 
@@ -126,7 +136,7 @@ def blob_reader(root, objects):
     """Use one process per pass. Read and verify each blob on every request."""
     with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as process:
+                          stderr=subprocess.DEVNULL, env=git_environment()) as process:
         def read(path):
             oid = objects[path]
             process.stdin.write(oid + b"\n")
@@ -263,16 +273,38 @@ def summary_key(value):
     return None
 
 
+def json_key(value):
+    # Exact equality for decoded JSON, including unordered object members.
+    # Tag booleans separately because Python equates True with 1.
+    if type(value) is dict:
+        return dict, frozenset((k, json_key(v)) for k, v in value.items())
+    if type(value) is list:
+        return list, tuple(map(json_key, value))
+    if type(value) is bool:
+        return bool, value
+    return value
+
+
 def unique_items(validator, enabled, instance, schema):
     # Exact tuples include every field and preserve JSON equality on these
-    # homogeneous shapes. Leave mixed types, bools and floats to jsonschema.
+    # homogeneous shapes. One malformed record must not force pairwise checks.
     if enabled and type(instance) is list and len(instance) >= 2:
         key = reference_key if reference_key(instance[0]) is not None else summary_key
         seen = set()
         for value in instance:
             identity = key(value)
             if identity is None:
-                break
+                if len(instance) < 64:
+                    break
+                # Restart with a common representation for the entire array.
+                seen.clear()
+                for item in instance:
+                    exact = json_key(item)
+                    if exact in seen:
+                        yield ValidationError("duplicate JSON array item")
+                        return
+                    seen.add(exact)
+                return
             if identity in seen:
                 yield ValidationError("duplicate registry reference or verification summary")
                 return
@@ -738,7 +770,7 @@ class Registry:
     def check_history(self, base):
         if not base:
             current = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--verify", "HEAD"],
-                                     capture_output=True)
+                                     capture_output=True, env=git_environment())
             if current.returncode:
                 return None, set()
             base = current.stdout.decode().strip()

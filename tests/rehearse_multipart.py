@@ -12,7 +12,7 @@ from time import monotonic
 
 BASE = "b40bf0013c802d49380c9fb2dd66bc58091d7363"
 INPUT = "d0026e9ac1176a86b11926f748d5d99de9709c24"
-PIN = "c51501970c8543aa098c9200f9754abbdea91b26bb5eb9da236481c717b24ada"
+PIN = "569a9bb9b6dfd9af6bdd1d05ad50a32660021deaa50096992b7f4dcba628aca0"
 POLICY = Path(__file__).resolve().parents[1]
 PUBLICATION = "sces/publication.json"
 ADOPTION = "sces/adoption.json"

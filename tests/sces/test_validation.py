@@ -1,5 +1,6 @@
 """Synthetic qualifications and adversarial mutations. No fixture attests to a real run."""
 
+import os
 from pathlib import Path
 from io import BytesIO
 import subprocess
@@ -270,6 +271,35 @@ class Fixture:
 
 
 class EvidenceQualification(unittest.TestCase):
+    def test_pinned_tree_ignores_replacements_and_ambient_repository(self):
+        f = self.fixture()
+        f.reviews()
+        f.freeze()
+        commit = f.selection["source_commit"]
+        path = "sces/adoption.json"
+        expected = (f.root / path).read_bytes()
+        f.put(path, expected + b"\n")
+        f.git("commit", "-qam", "Synthetic replacement")
+        f.git("replace", commit, f.git("rev-parse", "HEAD"))
+        for env in ({}, {"GIT_DIR": str(f.root / "missing"),
+                         "GIT_OBJECT_DIRECTORY": str(f.root / "missing-objects")}):
+            with self.subTest(env=env), patch.dict(os.environ, env):
+                os.environ.pop("GIT_NO_REPLACE_OBJECTS", None)
+                entries = tree_blobs(f.root, commit, path)
+                with blob_reader(f.root, entries) as read:
+                    self.assertEqual(read(path), expected)
+
+    def test_large_mixed_array_preserves_json_equality_without_pairwise_fallback(self):
+        from validate import RegistryValidator, Draft202012Validator
+        validator = RegistryValidator({"uniqueItems": True})
+        rows = [ref("claim", str(i)) for i in range(1024)]
+        mixed = {"extra": [True, {"x": None, "y": 0}]}
+        with patch.dict(Draft202012Validator.VALIDATORS, {"uniqueItems": None}):
+            self.assertTrue(validator.is_valid(rows + [mixed, {"extra": [1, {"x": None, "y": 0}]}]))
+            self.assertFalse(validator.is_valid(rows + [mixed, {"extra": [True, {"y": 0, "x": None}]}]))
+            self.assertFalse(validator.is_valid([mixed] + rows + [rows[0]]))
+            self.assertFalse(validator.is_valid(rows + [dict(rows[0], revision=1.0)]))
+
     def fixture(self, domain="specification"):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

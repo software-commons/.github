@@ -32,8 +32,20 @@ needs a separately approved binding if it differs from the reported artifacts.
 
 The proposal also indexes exact tuples for uniqueness checks on homogeneous
 reference and verification arrays. This changes the cost of checking those
-arrays. Each key includes every field. Other shapes and mixed types retain
-the schema validator's equality checks.
+arrays. Each key includes every field. For mixed arrays of at least
+64 entries, a second pass compares every decoded value using unordered
+object members, ordered lists and a distinct boolean type. This keeps one
+malformed entry from forcing pairwise comparisons across the whole release.
+Smaller mixed arrays retain the schema validator's equality checks.
+
+The validator clears inherited Git variables and disables replacement
+objects, grafts and global and system configuration for each Git process.
+Use a trusted local checkout and an authenticated predecessor. These controls
+cannot authenticate the repository or its local configuration.
+
+The current candidate bundle is
+`569a9bb9b6dfd9af6bdd1d05ad50a32660021deaa50096992b7f4dcba628aca0`.
+Earlier rehearsal results below apply to their recorded revisions only.
 
 ## Same-evidence comparison
 
