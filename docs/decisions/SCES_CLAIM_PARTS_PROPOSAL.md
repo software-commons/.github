@@ -44,7 +44,7 @@ Use a trusted local checkout and an authenticated predecessor. These controls
 cannot authenticate the repository or its local configuration.
 
 The current candidate bundle is
-`569a9bb9b6dfd9af6bdd1d05ad50a32660021deaa50096992b7f4dcba628aca0`.
+`44e18a71241088a92ce48ef542ccd11addebb6a3978cf8019ed0826db4f74cc2`.
 Earlier rehearsal results below apply to their recorded revisions only.
 
 ## Same-evidence comparison

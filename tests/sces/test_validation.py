@@ -289,6 +289,18 @@ class EvidenceQualification(unittest.TestCase):
                 with blob_reader(f.root, entries) as read:
                     self.assertEqual(read(path), expected)
 
+    def test_large_invalid_revisions_do_not_collapse_into_one_hash_bucket(self):
+        from validate import RegistryValidator, json_key, reference_key
+        numbers = [i * sys.hash_info.modulus for i in range(1, 4097)]
+        self.assertEqual(len(set(map(hash, numbers))), 1)
+        rows = [ref("claim", "same", n) for n in numbers]
+        validator = RegistryValidator({"uniqueItems": True})
+        for key, values in ((reference_key, rows), (json_key, numbers), (json_key, rows)):
+            with self.subTest(key=key.__name__):
+                self.assertGreater(len({hash(key(v)) for v in values}), len(values) // 2)
+                self.assertTrue(validator.is_valid(values))
+                self.assertFalse(validator.is_valid(values + [values[0]]))
+
     def test_large_mixed_array_preserves_json_equality_without_pairwise_fallback(self):
         from validate import RegistryValidator, Draft202012Validator
         validator = RegistryValidator({"uniqueItems": True})

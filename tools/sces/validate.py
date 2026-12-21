@@ -259,7 +259,9 @@ def reference_key(value):
     if (type(value) is dict and value.keys() == {"kind", "id", "revision"}
             and type(value["kind"]) is str and type(value["id"]) is str
             and type(value["revision"]) is int):
-        return value["kind"], value["id"], value["revision"]
+        # A malformed out-of-range revision still reaches uniqueItems.
+        # Hash its exact spelling to avoid modular integer hash collisions.
+        return value["kind"], value["id"], hex(value["revision"])
     return None
 
 
@@ -282,6 +284,8 @@ def json_key(value):
         return list, tuple(map(json_key, value))
     if type(value) is bool:
         return bool, value
+    if type(value) is int or (type(value) is float and value.is_integer()):
+        return int, hex(int(value))
     return value
 
 

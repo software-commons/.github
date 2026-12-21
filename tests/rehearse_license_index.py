@@ -13,7 +13,7 @@ BASE = "24c7af67661c0af2260ccbd8303cb9232a0a0644"
 HEAD = "a82e4082688871893fce804d1183fbd2589c660a"
 SOURCE = "4f96c633deb221bf2bd2683cd1b7658eef040ced"
 OLD = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
-NEW = "569a9bb9b6dfd9af6bdd1d05ad50a32660021deaa50096992b7f4dcba628aca0"
+NEW = "44e18a71241088a92ce48ef542ccd11addebb6a3978cf8019ed0826db4f74cc2"
 RELEASE = "sces/releases/adaptive-direct-corrected-0-2-76/"
 POLICY = Path(__file__).resolve().parents[1]
 
@@ -25,7 +25,12 @@ def rehearse(repo):
     # Apply the same object and ancestry rules to the validator's own Git
     # subprocesses as to our direct reads, including when launched by a hook.
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CONFIG_COUNT="3", GIT_CONFIG_KEY_0="core.hooksPath",
+               GIT_CONFIG_VALUE_0=os.devnull, GIT_CONFIG_KEY_1="core.autocrlf",
+               GIT_CONFIG_VALUE_1="false", GIT_CONFIG_KEY_2="advice.graftFileDeprecated",
+               GIT_CONFIG_VALUE_2="false")
 
     def git(*args, cwd=repo):
         return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=cwd, env=env)
