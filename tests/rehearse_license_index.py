@@ -13,7 +13,7 @@ BASE = "24c7af67661c0af2260ccbd8303cb9232a0a0644"
 HEAD = "a82e4082688871893fce804d1183fbd2589c660a"
 SOURCE = "4f96c633deb221bf2bd2683cd1b7658eef040ced"
 OLD = "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
-NEW = "f15e6b4fc73b7436647fc7f224a9dfd816c316acb48ec9ef9fd0e38f7510725b"
+NEW = "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
 RELEASE = "sces/releases/adaptive-direct-corrected-0-2-76/"
 POLICY = Path(__file__).resolve().parents[1]
 
