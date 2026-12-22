@@ -31,10 +31,15 @@ Use the reviewed policy archive at `9544195de2241144e3221caa183414aba0dde7dc` wi
 
 These local Linux runs used temporary repositories on December 21, 2026. They cover historical fixture compatibility. Neither fixture tests a protected consumer merge group or proves eligibility of a newer selection.
 
+Compare the single-file claim bytes and every report field except the source commit and the selection, policy and input hashes. Verify those four values against the actual run. For multipart reproduction, check the exact predecessor reference, ordered selected references, verification summaries and both part digests against the pinned script. Its coverage must be 39,336 registered, 41,075 dependencies and 37,860 selected. Temporary commit identities may differ across runs. Each report must bind its own source commit and selection.
+
+The [historical capacity finding](https://github.com/software-commons/.github/blob/9544195de2241144e3221caa183414aba0dde7dc/docs/decisions/SCES_CLAIM_PARTS_PROPOSAL.md#L117-L121) records a 20,547,187-byte qualification report for 0.2.106. That report alone exceeded the 16 MiB aggregate review capture limit in that study. Splitting claim files addresses Git storage only. Demonstrate complete protected capture and review of the successor's aggregate evidence within the limits actually enforced, without truncation.
+
 ## Conditions before adoption
 
 1. Record the protected merge commit of this decision. Require a separately authorized SCES publication on the protected `sces-v1.0.1` tag matching the manifest. Resolve the published tag to the checked commit, verify its manifest and all bundle entries, and preserve the prior release. If the bundle changes, reassess compatibility.
 2. Reproduce the public single-file and multipart rehearsals against the published policy and compare the outputs with the reviewed candidate. Check actual deadlines. A historical rehearsal cannot establish current evidence eligibility.
 3. Verify all affected readers, including protected review capture, withdrawal, offline export and installation. Confirm capacity for the aggregate evidence and require authentic independent review of the selected claims.
 4. In a reviewed consumer change, pin the full published policy commit in the agent instructions, reusable workflow caller, domain jobs and tools. Bind the exact digest in the adoption manifest and readers. Link a distinct successor selection to the previous report by path and digest. Verify the full historical chain, reproduce the release and require protected checks on the exact integration candidate.
-5. Withhold publication on failure. Keep the prior policy and release available. After adoption, use the correction or withdrawal procedure and a linked successor instead of rewriting history.
+5. Compare both policies against the same immutable consumer evidence history. Supply the same explicit, independently trusted predecessor to both checks. Investigate differences and record reassessments with both policy revisions and release identities. Exclude claims that need new evidence or review until qualified. Verify the successor in a fresh process against that predecessor.
+6. Withhold publication on failure. Keep the prior policy and release available. After adoption, use the correction or withdrawal procedure and a linked successor instead of rewriting history.
