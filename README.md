@@ -1,6 +1,6 @@
 # .github
 
-Organization identity, governance, and shared community standards for Software Commons.
+This repository is the canonical home for Software Commons standards, shared qualification tools, reusable workflows and repository templates. Indexes adopt explicit revisions through [reviewed adoption changes](docs/adoption-automation.md).
 
 Software Commons is an independent initiative that synthesizes, normalizes, and standardizes software engineering knowledge into open, versioned, interoperable indexes. The [organization profile](profile/README.md) introduces the initiative. This repository publishes its scope, decision-making practices, and community defaults.
 
