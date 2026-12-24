@@ -1,5 +1,6 @@
 """Generate and verify SCES adoption pins from immutable Git objects. Draft PRs only."""
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -65,6 +66,45 @@ def release(repo, spec):
     return blob(repo, commit, "templates/sces-ci.yml").replace(b"POLICY_GIT_COMMIT", commit.encode())
 
 
+def qualification_pins(data, old, new):
+    """Change active assignments only. Capability and replay pins require separate review."""
+    source = data.decode("utf-8")
+    tree = ast.parse(source)
+    top_level = {n.lineno for n in tree.body if isinstance(n, ast.Assign) and n.lineno == n.end_lineno}
+    fields = {"POLICY_COMMIT": "commit", "POLICY_DIGEST": "bundle"}
+    optional = {"POLICY_REVISION_TAG", "PROPOSED_PARTS_POLICY"}
+    lines = data.split(b"\n")
+    bindings = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.alias)):
+            name = (node.asname or node.name.split(".")[0]) if isinstance(node, ast.alias) else node.name
+            require(name not in fields and name not in optional, "shadowed qualification pin")
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            if node.id in fields or node.id in optional:
+                require(node.lineno in top_level and node.id not in bindings, "ambiguous qualification pin")
+                bindings[node.id] = node.lineno
+    if "POLICY_REVISION_TAG" in bindings:
+        fields["POLICY_REVISION_TAG"] = "tag"
+    for name, key in fields.items():
+        require(name in bindings, "missing qualification pin")
+        i = bindings[name] - 1
+        expected = f'{name} = "{old[key]}"'.encode()
+        require(lines[i].removesuffix(b"\r") == expected, "unexpected qualification pin")
+        lines[i] = lines[i].replace(expected, f'{name} = "{new[key]}"'.encode())
+    result = b"\n".join(lines)
+    # A capability can still be tied to the previous policy after the active pin moves.
+    remaining = result
+    if "PROPOSED_PARTS_POLICY" in bindings:
+        i = bindings["PROPOSED_PARTS_POLICY"] - 1
+        capability = lines[i].removesuffix(b"\r")
+        require(re.fullmatch(rb'PROPOSED_PARTS_POLICY = "[0-9a-f]{64}"', capability),
+                "unexpected multipart capability")
+        remaining = b"\n".join(lines[:i] + lines[i + 1:])
+    require(old["commit"].encode() not in remaining and old["bundle"].encode() not in remaining,
+            "unhandled qualification pin")
+    return result
+
+
 def render(plan, consumer, policy=ROOT, revision="HEAD"):
     repo, base = plan["repository"], plan["base"]
     require(re.fullmatch(r"software-commons/[a-z0-9][a-z0-9-]*-index", repo)
@@ -97,14 +137,15 @@ def render(plan, consumer, policy=ROOT, revision="HEAD"):
             require(f"at `{commit}` with bundle SHA-256 `{bundle}`".encode() in data
                     and data.count(commit.encode()) == 1, "agent pin mismatch")
         if path == ".github/workflows/domain.yml":
-            require(data.count(commit.encode()) == data.count(b"ref: " + commit.encode()) > 0
-                    and bundle.encode() not in data,
-                    "unexpected domain pins")
+            checkout = (rb"(?m)^      - uses: actions/checkout@[0-9a-f]{40}(?: #[^\r\n]*)?\r?\n"
+                        rb"(?:        if: [^\r\n]+\r?\n)?        with:\r?\n"
+                        rb"          repository: software-commons/\.github\r?\n"
+                        rb"          path: policy\r?\n          ref: " + commit.encode() + rb"\r?$")
+            require(data.count(commit.encode()) == len(re.findall(checkout, data)) > 0
+                    and bundle.encode() not in data, "unexpected domain pins")
         elif path == "tools/qualification.py":
-            require(f'POLICY_COMMIT = "{commit}"'.encode() in data and
-                    f'POLICY_DIGEST = "{bundle}"'.encode() in data
-                    and data.count(commit.encode()) == data.count(bundle.encode()) == 1,
-                    "qualification pin mismatch")
+            output[path] = qualification_pins(data, old, new)
+            continue
         else:
             require(data.count(bundle.encode()) == 1 and (path != ADOPTION or commit.encode() not in data),
                     "ambiguous bundle pin")
