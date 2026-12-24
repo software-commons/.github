@@ -33,6 +33,48 @@ class Adoption(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"outputs":{}, "outputs":{}}', object_pairs_hook=adopt.unique)
 
+    def test_active_pins_leave_capability_and_replay_unchanged(self):
+        old, new = self.plan["to"], dict(commit="a" * 40, bundle="b" * 64, tag="sces-v1.0.2")
+        def active(spec):
+            return ('POLICY_REVISION_TAG = "{tag}"\r\nPOLICY_COMMIT = "{commit}"\r\n'
+                    'POLICY_DIGEST = "{bundle}"\r\n').format(**spec).encode()
+        retained = ('_LEGACY_DIGEST = "' + self.plan["from"]["bundle"] + '"\r\n'
+                    'PROPOSED_PARTS_POLICY = "' + old["bundle"] + '"\r\n').encode()
+        data = active(old) + retained
+        self.assertEqual(adopt.qualification_pins(data, old, new), active(new) + retained)
+        for bad in (data + active(old), data.replace(b"v1.0.1", b"v1.0.4"),
+                    data + b"import other as POLICY_COMMIT\n", data + b"def POLICY_DIGEST(): pass\n",
+                    data.replace(b"PROPOSED_PARTS_POLICY", b"OTHER_POLICY"),
+                    data + b'POLICY_REVISION_TAG = None\n', b'"""\n' + data + b'"""\n',
+                    data.replace(b"POLICY_COMMIT =", b"POLICY_COMMIT: str =")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                adopt.qualification_pins(bad, old, new)
+
+    def test_protect_archived_checkout(self):
+        old, new = self.plan["from"], self.plan["to"]
+        org = (b"      - uses: actions/checkout@" + b"a" * 40 + b"\n        with:\n"
+               b"          repository: software-commons/.github\n          path: policy")
+        ref = b"\n          ref: " + old["commit"].encode() + b"\n"
+        domain = ".github/workflows/domain.yml"
+        files = {
+            adopt.CALLER: b"caller", adopt.ADOPTION: json.dumps(dict(repository=self.plan["repository"],
+                policy="SCES-1.0", policy_sha256=old["bundle"])).encode(),
+            adopt.AGENTS: 'at `{commit}` with bundle SHA-256 `{bundle}`'.format(**old).encode(),
+            domain: org + ref,
+        }
+        record = " ".join([self.plan["repository"], old["bundle"], new["bundle"]]).encode()
+        self.plan["decision"]["sha256"] = adopt.digest(record)
+        hits = b"".join(b"base:" + p.encode() + b"\0" for p in files)
+        with patch.object(adopt, "release", return_value=b"caller"), patch.object(adopt, "git", return_value=hits), \
+             patch.object(adopt, "blob", side_effect=lambda repo, rev, p: files.get(p, record)):
+            self.assertIn(new["commit"].encode(), adopt.render(self.plan, ".")[domain])
+            files[domain] += org + b"-archived" + ref
+            with self.assertRaisesRegex(ValueError, "unexpected domain pins"):
+                adopt.render(self.plan, ".")
+            files[domain] = b"      - run: |\n" + org.split(b"with:\n")[1] + ref
+            with self.assertRaisesRegex(ValueError, "unexpected domain pins"):
+                adopt.render(self.plan, ".")
+
     def test_draft_only_and_retry(self):
         refs, pulls, writes = {}, [], []
         base = self.plan["base"]
