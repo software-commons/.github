@@ -31,6 +31,11 @@ class ActionQualification(unittest.TestCase):
             return check(self.doc, self.cases, report=raw_report, report_sha256=digest(raw),
                          policy_sha256="a" * 64)
         self.assertEqual(validate(raw)["selected_bindings"], 1)
+        self.doc["attachments"] = {"selection/qualification.json": digest(raw + b" ")}
+        with self.assertRaisesRegex(DataError, "embedded SCES"):
+            validate(raw)
+        self.doc["attachments"]["selection/qualification.json"] = digest(raw)
+        self.assertEqual(validate(raw)["selected_bindings"], 1)
         with self.assertRaisesRegex(DataError, "digest"):
             validate(raw + b" ")
         self.doc["evidence"]["second-label"] = dict(self.doc["evidence"]["observation"])

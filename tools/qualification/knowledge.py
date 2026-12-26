@@ -27,6 +27,9 @@ def contract(name, value):
 
 def selection(document, raw, *, report_sha256, policy_sha256):
     require(digest(raw) == report_sha256, "unexpected SCES report digest")
+    enclosed = document.get("attachments", {}).get("selection/qualification.json")
+    require(enclosed is None or enclosed == report_sha256,
+            "embedded SCES report differs from the checked selection")
     report = parse(raw)
     require(report["outcome"] == "structure-and-recorded-review-qualified"
             and report["synthetic"] is False and report["policy_sha256"] == policy_sha256,
@@ -140,7 +143,7 @@ def main():
         result = check(read_package(args.document), parse(args.cases.read_bytes()),
                        report=raw, report_sha256=args.report_sha256, policy_sha256=policy)
         print(json.dumps(result, sort_keys=True, indent=2))
-    except (OSError, KeyError, TypeError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
         parser.error(str(exc))
 
 
