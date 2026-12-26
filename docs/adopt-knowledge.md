@@ -20,6 +20,11 @@ The last command runs a [synthetic measurement example](../knowledge/v1/example/
 
 ## Adopt in a protected change
 
+The current reader is [Commons Engine 1.1.0](https://github.com/software-commons/commons-engine/commit/464d45c9d133c24a843a7835c6234ecba09fc1a8).
+It enforces attachment safety and exposes checked attachment bytes to separately installed adapters.
+The [1.0.0 reader](https://github.com/software-commons/commons-engine/commit/c192be9e24dc3e1982a34101cb3d2f90238eda1f)
+remains available to reproduce decisions bound to that version. Reissue a decision before changing readers.
+
 1. Verify the protected standard commit and interpreter SHA. Record the selected revisions, successor rationale, reader inventory, replay plan and lineage in the index. Append the [agent supplement](../templates/KNOWLEDGE_AGENTS.md) and complete an [operation review](../templates/OPERATION_REVIEW.md) for each operation. Follow the existing research and independent-review protocols.
 2. Define domain schemas and a deterministic exporter. Produce `knowledge/knowledge.json` and `knowledge/cases.json` for a committed projection, or build the package twice from frozen inputs in CI. Verify all attachments, material mappings and decisions. The release evidence ledger uses locators of the form `sces:claim/ID` and the decimal revision string for supported claims. Preserve other states and record non-factual rules as policy. Bind literal conditions, exceptions and explanations to actual evidence.
 3. Use the [caller template](../templates/knowledge-ci.yml) for checked-in products. Pin the same full commit in the workflow and the standard argument. For generated products invoke the same validator on both reproducible builds inside the existing protected job, using the exact policy and engine checkouts. Run the original pinned SCES validator independently on the same SHA. A verified report digest cannot replace this check.

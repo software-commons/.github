@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           repository: software-commons/commons-engine
-          ref: c192be9e24dc3e1982a34101cb3d2f90238eda1f
+          ref: 464d45c9d133c24a843a7835c6234ecba09fc1a8
           path: interpreter
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
@@ -52,6 +52,7 @@ jobs:
         run: |
           python -I -m pip install --disable-pip-version-check -r tools/sces/requirements.txt setuptools==80.9.0 wheel==0.45.1
           python -I -m pip install --no-index --no-build-isolation --no-deps ../interpreter
+          python -I -B -c "from commons_engine import VERSION; assert VERSION == '1.1.0'"
           python -B -m unittest discover -s tests/knowledge -v
           python -I -B tools/qualification/knowledge.py knowledge/v1/example knowledge/v1/example/cases.json --fixture
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

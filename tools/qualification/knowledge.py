@@ -47,6 +47,7 @@ def selection(document, raw, *, report_sha256, policy_sha256):
         key = (claim, item["revision"])
         require(item["locator"].startswith("sces:claim/") and key in refs,
                 f"unsupported evidence binding {key}")
+        require(key not in mapped, f"duplicate SCES evidence mapping {key}")
         mapped.add(key)
     require(mapped, "missing supported claim mappings")
     return len(mapped)
@@ -114,6 +115,7 @@ def active(root):
     result = parse(raw)
     advisory = root / "sces/advisories" / (release + ".json")
     require(result["release"] == release and result["repository"] == adoption["repository"]
+            and result["policy_sha256"] == adoption["policy_sha256"]
             and {"source_commit", "dataset", "dataset_version", "claims"} <= publication.keys()
             and all(k in result and encode(result[k]) == encode(v)
                     for k, v in publication.items())
