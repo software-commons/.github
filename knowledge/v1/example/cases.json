@@ -1,0 +1,50 @@
+[
+  {
+    "operation": "within",
+    "case": "positive",
+    "inputs": {
+      "id": "instrument",
+      "reading": 19
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "within",
+    "case": "negative",
+    "inputs": {
+      "id": "instrument",
+      "reading": 21
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": false
+    }
+  },
+  {
+    "operation": "within",
+    "case": "boundary",
+    "inputs": {
+      "id": "instrument",
+      "reading": 20
+    },
+    "expect": {
+      "status": "unqualified",
+      "value": true
+    }
+  },
+  {
+    "operation": "within",
+    "case": "conflict",
+    "inputs": {
+      "id": "disputed",
+      "reading": 3
+    },
+    "expect": {
+      "status": "conflicting",
+      "value": null
+    }
+  }
+]

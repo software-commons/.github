@@ -1,0 +1,15 @@
+# Evidence supplement for actionable knowledge 1.0
+
+This successor profile applies [SCES-1.0](EVIDENCE_STANDARD.md), including its [research protocol](../protocols/CODEX_RESEARCH_PROTOCOL.md), to actionable projections under [SCIRS-2.0](SCIRS_2_0.md). It adds controls without editing a released policy bundle. Passing the structural tests alone confers no publication authority.
+
+| SCES gate | Additional required decision |
+| --- | --- |
+| A. Structure | Resolve every identifier, typed argument, result, operation dependency, external edition, attachment and evidence binding. Reject duplicate keys, unsupported operators, unresolved references, ambiguous identity, cycles in dependency graphs, impossible constraints and contradictory definitions. |
+| B. Admissibility | Trace every material output, including omissions, eliminations, tie breaks, applicability and constructed wording, to exact scoped claims, conditions and prerequisites. Verify each claim against the current selection, retained source revision and rights. Unselected instructions and user inputs cannot add factual authority. |
+| C. Verification | A separate execution reopens sources, assesses each consequential branch and independently reproduces both the projection and reference outcomes. Cover the cases in the [research addendum](../protocols/ACTION_REVIEW_1.md). Preserve mistakes, changes and renewed review of affected decisions. |
+| D. Scientific integrity | Distinguish unknown, absence, false, inapplicable, conditional, contested, withdrawn, unsupported and untested. Preserve competing evidence. Evaluate coverage gaps and overbroad conclusions. Check that preferences and implementation policy cannot hide uncertainty. |
+| E. Publication | Bind dataset, contract, schema, operations, interpreter, selected evidence, inputs, external dependencies and output bytes to a reproducible decision. Require the pinned SCES workflow and protected action checks on the same candidate and an authenticated independent approval of the exact artifacts. |
+
+A certification source MUST be trusted independently of the dataset. Match its external digest, status, scope, validity, policy, report, edition, complete evidence selection and artifact digests before accepting qualified output. Never trust a self-declared label, adjacent checksum, fixture, development build or archived projection. A local observation can establish reproducibility within its scope only. A rule using missing, stale, disputed or provisional material MUST remain unresolved or explicitly unqualified. A negative outcome requires affirmative support for that particular bounded result.
+
+When support changes, trace all dependent fields, operations, fixtures, indexes and applications. Withdraw the affected authorization, advise consumers, and retain the exact old decision. Historical reproduction records the original evaluation time and cannot reinstate current authority. Reevaluate all affected operations and record a linked successor before restoring current use. A cache may reuse immutable work only if every relevant input, trust decision, environment, scope and freshness check still matches.

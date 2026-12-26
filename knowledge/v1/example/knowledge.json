@@ -1,0 +1,99 @@
+{
+  "contract": "software-commons/1.0",
+  "dataset": "instrument-range-example",
+  "edition": "1.0.0",
+  "source": "2222222222222222222222222222222222222222",
+  "requires": [
+    "rule"
+  ],
+  "coverage": {
+    "scope": "Synthetic measurements in a single unit",
+    "limitations": [
+      "No field observations"
+    ],
+    "exclusions": {
+      "calibration": "No calibration history"
+    }
+  },
+  "schema": {
+    "id": "example/sensor",
+    "edition": "1.0.0",
+    "fields": {
+      "limit": "integer"
+    }
+  },
+  "rules": {
+    "edition": "1.0.0",
+    "operations": {
+      "within": {
+        "kind": "rule",
+        "explanation": "Compare a requested reading with the recorded upper limit, inclusive.",
+        "evidence": [
+          "observation"
+        ],
+        "inputs": {
+          "reading": "integer"
+        },
+        "expression": {
+          "lte": [
+            {
+              "input": "reading"
+            },
+            {
+              "field": "limit"
+            }
+          ]
+        },
+        "output": "boolean"
+      }
+    }
+  },
+  "evidence": {
+    "observation": {
+      "revision": "1",
+      "locator": "sces:claim/fixture-observation",
+      "status": "supported"
+    },
+    "dispute": {
+      "revision": "1",
+      "locator": "synthetic/disputed-range",
+      "status": "conflicting"
+    }
+  },
+  "records": [
+    {
+      "id": "instrument",
+      "label": "instrument",
+      "aliases": [],
+      "links": [],
+      "evidence": [
+        "observation"
+      ],
+      "facts": {
+        "limit": {
+          "value": 20,
+          "evidence": [
+            "observation"
+          ]
+        }
+      }
+    },
+    {
+      "id": "disputed",
+      "label": "disputed",
+      "aliases": [],
+      "links": [],
+      "evidence": [
+        "observation"
+      ],
+      "facts": {
+        "limit": {
+          "value": 20,
+          "evidence": [
+            "dispute"
+          ]
+        }
+      }
+    }
+  ]
+}

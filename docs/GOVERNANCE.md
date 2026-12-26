@@ -7,7 +7,8 @@
 | Organization-wide policy | This repository records the mission, shared principles, and requirements for the organization’s index repositories. |
 | Index-specific knowledge | Each index is responsible for its scope, record identities, representations, validation, and releases. Its authority extends to its own published records. |
 | Upstream standards and primary sources | Authority depends on the claim. A governing specification is authoritative for its requirements within the relevant edition and scope. An implementation or study can provide primary evidence about what it implemented or observed. |
-| Downstream products | Each consuming project owns its integration, interpretation in product context, and engineering decisions. |
+| Commons Engine | Implements the shared interpretation contract and general algorithms. It has no authority to establish facts about an index domain. |
+| Applications | Own user interactions, preference capture, exports and effects. Consumers disclose knowledge scope, versions and uncertainty. |
 
 ## Making and recording decisions
 
