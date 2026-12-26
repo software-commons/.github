@@ -33,6 +33,10 @@ class ActionQualification(unittest.TestCase):
         self.assertEqual(validate(raw)["selected_bindings"], 1)
         with self.assertRaisesRegex(DataError, "digest"):
             validate(raw + b" ")
+        self.doc["evidence"]["second-label"] = dict(self.doc["evidence"]["observation"])
+        with self.assertRaisesRegex(DataError, "duplicate SCES"):
+            validate(raw)
+        del self.doc["evidence"]["second-label"]
         self.doc["evidence"]["observation"]["revision"] = "2"
         with self.assertRaisesRegex(DataError, "unsupported evidence"):
             validate(raw)
