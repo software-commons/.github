@@ -20,10 +20,11 @@ The last command runs a [synthetic measurement example](../knowledge/v1/example/
 
 ## Adopt in a protected change
 
-The current reader is [Commons Engine 1.1.0](https://github.com/software-commons/commons-engine/commit/464d45c9d133c24a843a7835c6234ecba09fc1a8).
-It enforces attachment safety and exposes checked attachment bytes to separately installed adapters.
-The [1.0.0 reader](https://github.com/software-commons/commons-engine/commit/c192be9e24dc3e1982a34101cb3d2f90238eda1f)
-remains available to reproduce decisions bound to that version. Reissue a decision before changing readers.
+The current reader is [Commons Engine 1.1.1](https://github.com/software-commons/commons-engine/commit/a86b40ced8a6c064b47033a14bcfcbd16f16a35f).
+It bounds each directory read by the observed size, checks attachments and returns their verified bytes to separately installed adapters.
+The [1.1.0 reader](https://github.com/software-commons/commons-engine/commit/464d45c9d133c24a843a7835c6234ecba09fc1a8)
+and [1.0.0 reader](https://github.com/software-commons/commons-engine/commit/c192be9e24dc3e1982a34101cb3d2f90238eda1f)
+remain available for historical decisions. Reissue a decision before changing readers.
 
 1. Verify the protected standard commit and interpreter SHA. Record the selected revisions, successor rationale, reader inventory, replay plan and lineage in the index. Append the [agent supplement](../templates/KNOWLEDGE_AGENTS.md) and complete an [operation review](../templates/OPERATION_REVIEW.md) for each operation. Follow the existing research and independent-review protocols.
 2. Define domain schemas and a deterministic exporter. Produce `knowledge/knowledge.json` and `knowledge/cases.json` for a committed projection, or build the package twice from frozen inputs in CI. Verify all attachments, material mappings and decisions. The release evidence ledger uses locators of the form `sces:claim/ID` and the decimal revision string for supported claims. Preserve other states and record non-factual rules as policy. Bind literal conditions, exceptions and explanations to actual evidence.
@@ -33,6 +34,8 @@ remains available to reproduce decisions bound to that version. Reissue a decisi
 ```sh
 python -I -B tools/qualification/knowledge.py PATH_TO_PACKAGE PATH_TO_CASES --index PATH_TO_INDEX --report-sha256 EXPECTED_DIGEST
 ```
+
+If the package includes a copy of the selection report, reserve `selection/qualification.json` for its exact bytes. The validator checks its manifest digest against the active report. A digest mismatch fails even when the selected claim names agree.
 
 Each case supplies the exact operation, unique input object, category, expected pre-approval status, and either an expected value or its canonical SHA-256. Include positive, negative, boundary and conflict cases per operation. The independent reviewer must verify the oracle and case category. The executable confirms the recorded outputs, evidence links and repeatability. It cannot decide whether a source substantiates the mapping or whether the fixtures are representative.
 
