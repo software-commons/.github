@@ -1,0 +1,26 @@
+{
+  "repository": "software-commons/license-index",
+  "repository_id": 1468281504,
+  "base": "654fbf12327d39c0380b8696a60a60b5d41539a5",
+  "from": {
+    "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+    "tag": "sces-v1.0",
+    "bundle": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce"
+  },
+  "to": {
+    "commit": "71bd4a3e651253ede1e4506e4db6781043ff4837",
+    "tag": "sces-v1.0.1",
+    "bundle": "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d"
+  },
+  "outputs": {
+    ".github/workflows/domain.yml": "f7f65eaea3cf6dc8d7336882cd904510b69fa389016d710540accf472398bc36",
+    ".github/workflows/sces-ci.yml": "5b0b4cf6c9167877c6804b618b123dc76523f2f26594a39ac70e6ba50a1f439c",
+    "AGENTS.md": "1755a83100dcdce7df806bfe72c003c9fa2327440049d61f5b7d666ed88efe5a",
+    "sces/adoption.json": "867ce563ab4509aebb23228fb0ab82c418288bcfbc7537a303c82713e7b72c5b",
+    "tools/qualification.py": "02ebf1e174ecb392c4c8b3ef02305efc07c5302636ba7d8c4c355cfa1276ff1c"
+  },
+  "decision": {
+    "path": "docs/decisions/LICENSE_INDEX_SCES_COMPATIBILITY.md",
+    "sha256": "5e9b0a93461b897c76660e3be77427237b4429f8b0d9aa1cef07ce7aaf3e8600"
+  }
+}
