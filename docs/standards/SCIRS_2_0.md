@@ -1,0 +1,20 @@
+# Software Commons Index Repository Standard 2.0
+
+SCIRS-2.0 succeeds [SCIRS-1.0](INDEX_REPOSITORY_STANDARD.md). On protected adoption in this repository it governs new indexes and the next major publication of each existing index. Indexes pin the full adopting commit. Prior publications, reports, callers and in-progress selections retain their recorded pins. No existing publication acquires this designation by inference.
+
+The identity, lineage, incremental maintenance, domain layout, frozen inputs, discovery, coverage, evidence, compatibility and publication requirements of SCIRS-1.0 continue to apply. This revision adds two required, independently testable interfaces. Its [evidence supplement](ACTION_EVIDENCE_1.md), [interpretation contract](INTERPRETATION_1.md) and [adoption procedure](../adopt-knowledge.md) form part of this standard. A legacy-only export is incompatible with this revision. Keep it available for replay.
+
+## Product boundary
+
+An **index** owns identities, domain semantics, questions, relationships, admissible conclusions, limitations, conditional alternatives, schemas, rights, evidence, construction, qualification and history. **Commons Engine** implements reusable interpretation. **Applications** own interaction, presentation, session files and effects such as writing a document. A data package MUST be readable without executing publisher code, contacting a service, cloning another index or installing an application. A specialized extension MUST be explicitly identified, separately installed, pinned and reviewed. Data MUST NOT select code to import. Unknown operations fail explicitly.
+
+## Required publications
+
+1. Publish authoritative knowledge as a versioned machine-readable dataset. Include stable identifiers, normalized typed attributes, constraints, exact typed relations, schemas and mappings from facts to evidence. Bound its scope, exclusions, negative knowledge, uncertainty, cutoffs and maintenance triggers. Preserve all governed domain forms alongside any common projection that loses detail.
+2. Publish supported operations in machine-actionable form. Declare inputs, outputs, conditions, decision priorities, transformations, prerequisites, exclusions with reasons, explanations, evidence and unknown outcomes. Cover retrieval and applicable relationships, classification, filtering, comparison, eligibility, dependency and compatibility checks, ranking, composition, validation and verification. A descriptive index MUST implement useful operations even when it cannot support inference. Unsupported conclusions MUST NOT be inferred from a category, a name, an omission or another index's output.
+3. Supply a release identity, immutable source, separate schema and rule editions, interpreter requirements, integrity digests, authorized evidence and reproducible build instructions. Retain superseded editions, qualification decisions and engine revisions for historical use under the original controls. Document correction, withdrawal and replacement. Binding a new schema, operation, policy or interpretation to prior bytes creates a new qualification candidate.
+4. Demonstrate unattended local discovery, independent consumption, semantic replay and representative positive, negative, boundary and conflicting fixtures. Exercise a compatible record and rule addition without patching a consumer. Assert that integrity or evidence failures cannot yield a qualified result.
+
+## Compatibility
+
+Keep the evidence baseline of the adopted SCIRS-1.0 revision and any explicit [domain compatibility decisions](../decisions/LICENSE_INDEX_SCES_COMPATIBILITY.md) within their original scope. Adopting this standard does not change the SCES pin. Incompatible evidence revisions require the existing shared compatibility process. Breaking interpretation changes require a new major contract, fixtures for both readers and a migration decision. Compatible additions use new immutable editions. Never add mandatory semantics behind an unchanged capability.

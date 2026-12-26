@@ -1,0 +1,24 @@
+{
+  "kind": "software-commons-owner-control-authorization",
+  "issued_on": "2026-12-24",
+  "owner_login": "TheCyberLocal",
+  "owner_id": 93614894,
+  "repository": "software-commons/.github",
+  "pull_request": 9,
+  "head_sha": "03aeb7c88c09bd40b4fcf2e980999980412b34c2",
+  "base_sha_at_authorization": "71bd4a3e651253ede1e4506e4db6781043ff4837",
+  "binary_patch_sha256": "c251fb3c22146181ff20def0e0e8f49d7991dfbabba4f11540d4c7e37341bdd9",
+  "candidate_policy_bundle_sha256": "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d",
+  "authorized_actions": [
+    "independent-protected-technical-review",
+    "run-required-ci",
+    "merge-after-applicable-protected-controls-pass"
+  ],
+  "conditions": [
+    "Verify the live PR head, base, test merge, patch, and policy bundle before review and again before integration.",
+    "Preserve the existing evidence standard, scientific verification requirements, and historical release reproducibility.",
+    "Treat this decision as Language Index compatibility only; policy-tag publication, consumer adoption, and dataset publication require separate authorizations and gates.",
+    "Do not treat an isolated agent report or owner self-review as an authenticated independent protected reviewer identity."
+  ],
+  "publication_authorization": "required-separately"
+}

@@ -1,0 +1,54 @@
+name: Shared qualification adoption
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Qualification tooling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      proposed: ${{ steps.plans.outputs.proposed }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 -B -m unittest discover -s tests/qualification -v
+      - name: Reproduce added plans without credentials
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: python3 -I -B tools/qualification/adopt.py --check
+      - id: plans
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          plans=$(git diff --diff-filter=A --no-renames --name-only "$BEFORE" "$GITHUB_SHA" -- adoptions/)
+          if [[ -n "$plans" ]]; then echo "proposed=yes" >> "$GITHUB_OUTPUT"; fi
+
+  drafts:
+    needs: check
+    if: github.repository == 'software-commons/.github' && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.check.outputs.proposed == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: qualification-adoption
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify approved transitions and open drafts
+        env:
+          GH_TOKEN: ${{ secrets.ADOPTION_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: python3 -I -B tools/qualification/adopt.py
