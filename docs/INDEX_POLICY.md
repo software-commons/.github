@@ -16,12 +16,13 @@ Use `<singular-domain>-index` for a repository that publishes a knowledge index.
 8. Reference records owned by other indexes through documented identifiers and versions. Preserve the owning index as the canonical reference.
 9. Maintain validation and reproducibility mechanisms appropriate to the domain, such as integrity checks, pinned inputs, and documented verification steps.
 10. Document material limitations, coverage gaps, and unresolved conflicts.
+11. Publish typed, machine-actionable operations, qualifications, limitations and justified exclusions under [SCIRS-2.0](standards/SCIRS_2_0.md). Provide offline discovery, fixtures, schemas and instructions for reproducible interpretation.
 
 Each index must document the licensing of its published material, any upstream terms relevant to its reuse, and which source content can be redistributed. The organization repository's license applies to that repository.
 
 Each index must [adopt SCES](standards/SCES_ADOPTION.md) before substantive research and apply the pinned qualification gates before publishing a canonical knowledge release.
 
-Apply the [Software Commons Index Repository Standard](standards/INDEX_REPOSITORY_STANDARD.md) for shared identity, registry, research, and publication architecture.
+Apply the [Index Repository Standard](standards/SCIRS_2_0.md) for identity, research, interpretation and publication architecture. Existing editions retain the [original standard](standards/INDEX_REPOSITORY_STANDARD.md) under their recorded adoption.
 
 ## Cross-index interoperability
 

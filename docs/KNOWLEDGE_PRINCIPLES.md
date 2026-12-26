@@ -27,3 +27,7 @@ Distinguish missing evidence, unresolved conflict, documented absence, and behav
 ## Transparent revisions
 
 Record why a material claim or representation changed, what evidence informed the revision, and the versions affected. Preserve enough information to reconstruct the evidence and reasoning behind published conclusions.
+
+## Actionable knowledge
+
+Separate source observations, qualified facts, inference, user preferences and presentation policy. Preserve the scope, evidence status and revision of every contributing fact when computing a decision. State what a ranking measures and how a tie or a missing answer affects it. Never turn silence into a prohibition, a supported condition into a universal conclusion, or a computed preference into a source claim. Apply the [action evidence supplement](standards/ACTION_EVIDENCE_1.md) before authorizing machine decisions.

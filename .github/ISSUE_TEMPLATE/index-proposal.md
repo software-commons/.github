@@ -18,3 +18,7 @@ Describe overlaps with existing or proposed indexes, which records this index wo
 ## First release and validation
 
 Describe a small, independently consumable initial release and how its records could be verified and reproduced. Identify the main gaps or open questions.
+
+## Interpretation and evidence
+
+Identify typed operations, representative records, excluded decisions and the reasons for each exclusion. Include one positive, negative, boundary and conflicting example. Explain how to replay them offline against an exact dataset, schema, rule edition and engine. Identify any required domain extension and the independent evidence review path.

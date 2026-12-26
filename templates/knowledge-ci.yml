@@ -1,0 +1,14 @@
+name: Actionable knowledge
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  qualification:
+    uses: software-commons/.github/.github/workflows/knowledge.yml@REPLACE_STANDARD_SHA
+    with:
+      standard: REPLACE_STANDARD_SHA
+      report-sha256: REPLACE_SCES_REPORT_SHA256
