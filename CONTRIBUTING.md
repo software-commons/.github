@@ -6,6 +6,8 @@ Follow the [Software Commons Evidence Standard][evidence-standard] for material 
 
 ## Choose the issue location
 
+For website changes, follow the [site development guide](https://github.com/software-commons/software-commons.github.io#local-development) and [report site issues](https://github.com/software-commons/software-commons.github.io/issues).
+
 - **Knowledge correction.** Use the issue tracker for the affected index. Include the record identifier or path, affected release, proposed correction, and evidence. For shared policy, identify the relevant section in the [organization repository][org-repository].
 - **Source submission.** Use the relevant index's issue tracker. Describe the claims the source can support, its publisher and revision, its relationship to existing sources, and applicable access or reuse limits.
 - **Index proposal.** Use the [organization issue tracker][org-issues]. Define the domain, exclusions, likely primary sources, and why the domain warrants independent publication. Describe overlap and how the proposal would respect existing record ownership.
