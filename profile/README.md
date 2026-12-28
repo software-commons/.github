@@ -1,5 +1,7 @@
 # Software Commons
 
+[Visit the Software Commons website](https://software-commons.github.io/) · [Website source](https://github.com/software-commons/software-commons.github.io)
+
 Software Commons is an independent initiative dedicated to the systematic discovery, synthesis, normalization, and standardization of software engineering knowledge.
 
 Technical knowledge is distributed across standards, specifications, reference documentation, release histories, and implementation evidence. These sources serve different purposes and often describe the same concepts with different terms, assumptions, or version boundaries. Software Commons develops focused, versioned, machine-readable reference indexes that reconcile these descriptions while preserving source authority, provenance, and distinctions that matter.
