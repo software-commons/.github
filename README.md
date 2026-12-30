@@ -4,7 +4,7 @@ This repository is the canonical home for Software Commons standards, shared qua
 
 ## Downloads and examples
 
-Browse the [project directory](https://software-commons.github.io/directory/) for each project's guide and release history. The [domain catalogue](docs/DOMAIN_CATALOG.md) preserves the stages recorded at review. Each project decides which editions it publishes.
+Browse the [project directory](https://software-commons.github.io/directory/) for project guides, release histories and version tags. The [domain catalogue](docs/DOMAIN_CATALOG.md) preserves the stages recorded at review. Each project decides which editions it publishes.
 
 | I want to | Where to start |
 | --- | --- |
