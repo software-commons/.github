@@ -16,6 +16,10 @@ See the [knowledge architecture](docs/KNOWLEDGE_ARCHITECTURE.md) and [organizati
 - [Codex Research Protocol](docs/protocols/CODEX_RESEARCH_PROTOCOL.md) and [index adoption](docs/standards/SCES_ADOPTION.md)
 - [SCES-1.0 qualification record](docs/standards/SCES_1_0_QUALIFICATION.md)
 
+## Consumer checks
+
+[Check a combined output offline](docs/check-bindings.md) against explicit upstream decisions and the dependency register.
+
 ## Participation
 
 See the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [support guide](SUPPORT.md). GitHub uses this public `.github` repository to provide default community files and templates. Individual repositories may supply their own files where the evidence, methods, or technical scope require different guidance.
