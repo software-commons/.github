@@ -1,11 +1,22 @@
-# .github
+# Software Commons standards and tools
 
 This repository is the canonical home for Software Commons standards, shared qualification tools, reusable workflows and repository templates. Indexes adopt explicit revisions through [reviewed adoption changes](docs/adoption-automation.md).
 
-See the [knowledge architecture](docs/KNOWLEDGE_ARCHITECTURE.md) and [organization profile](profile/README.md).
+## Downloads and examples
+
+Browse the [project directory](https://software-commons.github.io/directory/) for each project's guide and release history. The [domain catalogue](docs/DOMAIN_CATALOG.md) preserves the stages recorded at review. Each project decides which editions it publishes.
+
+| I want to | Where to start |
+| --- | --- |
+| Run a rule offline | Download [Commons Engine 1.2.1](https://github.com/software-commons/commons-engine/releases/tag/v1.2.1). [Verify and install the wheel](https://github.com/software-commons/commons-engine/blob/470fb88751e9dc857f0b447f59bbc6a450b6377a/README.md#install-from-a-wheel) with Python 3.11 or later. The two included examples use synthetic data. |
+| Understand an unresolved result | In the [station walkthrough](https://software-commons.github.io/try/), change the minimum altitude and compare a station below the threshold with one missing its altitude. |
+| Check whether a conversion loses information | Try the [Format Index rehearsal](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/README.md#try-the-offline-client) with `00123` and `123`. Use the [candidate's pinned reader, Engine 1.1.1](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/client/README.md), in a fresh environment. |
+
+A reader release does not approve an index. Before using a result, check the project's release decision, exact reader version and evidence limits. Before redistributing files, check the project's licenses and notices at the revision you use.
 
 ## Policies
 
+- [Knowledge architecture](docs/KNOWLEDGE_ARCHITECTURE.md) and [organization profile](profile/README.md)
 - [Mission and scope](docs/MISSION.md)
 - [Governance and authority](docs/GOVERNANCE.md)
 - [Index repository and interoperability policy](docs/INDEX_POLICY.md)
@@ -17,6 +28,8 @@ See the [knowledge architecture](docs/KNOWLEDGE_ARCHITECTURE.md) and [organizati
 - [SCES-1.0 qualification record](docs/standards/SCES_1_0_QUALIFICATION.md)
 
 ## Consumer checks
+
+[Inspect an index's adoption](docs/inspect-index-adoption.md) against its own evidence policy. The [sces-v1.0](https://github.com/software-commons/.github/blob/ab26f278422772f2d9e5d4dd016407d14372a710/evidence/v1/policy.json) and [sces-v1.0.1](https://github.com/software-commons/.github/blob/71bd4a3e651253ede1e4506e4db6781043ff4837/evidence/v1/policy.json) manifests identify the files and digests for each revision.
 
 [Check a combined output offline](docs/check-bindings.md) against explicit upstream decisions and the dependency register.
 

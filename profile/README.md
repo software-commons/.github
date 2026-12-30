@@ -1,15 +1,19 @@
 # Software Commons
 
-[Visit the Software Commons website](https://software-commons.github.io/) · [Website source](https://github.com/software-commons/software-commons.github.io)
+[Website](https://software-commons.github.io/) · [Project directory](https://software-commons.github.io/directory/) · [Downloads and examples](https://github.com/software-commons/.github/blob/main/README.md#downloads-and-examples)
 
-Software Commons is an independent initiative dedicated to the systematic discovery, synthesis, normalization, and standardization of software engineering knowledge.
+Software Commons develops versioned, machine-readable indexes of software engineering knowledge. We compare specifications, documentation and implementation evidence to show where sources agree, where they differ and which versions they describe.
 
-Technical knowledge is distributed across standards, specifications, reference documentation, release histories, and implementation evidence. These sources serve different purposes and often describe the same concepts with different terms, assumptions, or version boundaries. Software Commons develops focused, versioned, machine-readable reference indexes that reconcile these descriptions while preserving source authority, provenance, and distinctions that matter.
+## Try Commons Engine
 
-The work centers on the representation of existing knowledge. Standards bodies, specification authors, and upstream projects retain authority over their publications and implementations. Downstream projects own their products and engineering decisions. Software Commons operates independently of the organizations and software products that use its resources.
+**Does a station meet a minimum altitude?** [Run a local example](https://software-commons.github.io/try/) with two fictional observatories. Change the threshold to see a result switch from true to false. Then try a station with no recorded altitude and see why the answer stays open.
 
-Explore the [knowledge architecture](../docs/KNOWLEDGE_ARCHITECTURE.md) for repository scopes, review status and open research limits.
+Explore the [knowledge architecture](https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md) for repository scopes and open research questions. Check each project's guide for release decisions and limitations.
+
+Software Commons operates independently of the organizations and products that use its work. Publishers retain authority over their standards and implementations. Downstream projects own their engineering decisions.
 
 ## Participate
 
 Read the [mission and scope](https://github.com/software-commons/.github/blob/main/docs/MISSION.md), [governance](https://github.com/software-commons/.github/blob/main/docs/GOVERNANCE.md), and [index policy](https://github.com/software-commons/.github/blob/main/docs/INDEX_POLICY.md). The [contribution guide](https://github.com/software-commons/.github/blob/main/CONTRIBUTING.md) explains how to propose a domain, submit a source, or document a correction.
+
+Check the [licensing convention](https://github.com/software-commons/.github/blob/main/docs/LICENSING.md) and each project's notices before reusing material. For site changes, see the [website source](https://github.com/software-commons/software-commons.github.io).
