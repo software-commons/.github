@@ -8,11 +8,7 @@ Technical knowledge is distributed across standards, specifications, reference d
 
 The work centers on the representation of existing knowledge. Standards bodies, specification authors, and upstream projects retain authority over their publications and implementations. Downstream projects own their products and engineering decisions. Software Commons operates independently of the organizations and software products that use its resources.
 
-## How the work is organized
-
-The [organization repository](https://github.com/software-commons/.github) contains the profile, governance, and shared community guidance. Future domain indexes will live in separate repositories, each with a defined scope, independently versioned releases, and documented sources and validation methods. Established requirements, interpretations, observations, and open questions will remain distinguishable and traceable to their evidence.
-
-Once indexes are published, independent projects will be able to select the domains they need, pin release versions, and cite stable record identifiers and source revisions. These resources are intended to support development, research, interoperability, and automated reasoning.
+Explore the [knowledge architecture](../docs/KNOWLEDGE_ARCHITECTURE.md) for repository scopes, review status and open research limits.
 
 ## Participate
 

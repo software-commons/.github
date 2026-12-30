@@ -15,3 +15,5 @@
 ## Compatibility and publication
 
 <!-- Identify affected identifiers, releases, or references. Describe breaking changes and migration options, or indicate that none apply. Note relevant source terms if material is added. -->
+
+<!-- For scope changes consult https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md and link there from local documentation. -->
