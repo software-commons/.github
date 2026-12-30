@@ -1,5 +1,7 @@
 # Domain catalogue
 
+For [downloads and examples](../README.md#downloads-and-examples), start with the project guides. The tables below preserve the [30 December 2026 review](https://github.com/software-commons/.github/blob/6f4a00c43d0fa31469294469ce9df0bf785f534f/docs/DOMAIN_CATALOG.md).
+
 Review snapshot for [proposal 17](https://github.com/software-commons/.github/issues/17). Repository names open the project. Status links freeze the reviewed tree via its README. Inspect the tree for implementation and the local release record for authority. Planned means charter only. Controls mean adoption infrastructure. Research, fixtures, candidates and rehearsals do not imply approved publication. Check source and distribution rights independently, including where code has a license. No qualification is conferred here.
 
 One primary section per index follows the proposal unchanged. Secondary relevance shows where the distinction is useful. A reader can start at either end without importing a peer.
