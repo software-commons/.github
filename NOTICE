@@ -1,0 +1,13 @@
+Software Commons
+Organization standards, tools and templates
+https://github.com/software-commons/.github
+
+Credit Software Commons .github contributors.
+Keep individual credits and existing source notices with the relevant work.
+
+Apache License 2.0 (LICENSE) covers this repository's original code,
+tests, workflows, schemas and synthetic test fixtures. Its original
+documentation and templates also retain Apache License 2.0.
+
+Referenced works and third-party material retain their own terms.
+This notice grants no rights in the Software Commons name or emblem.

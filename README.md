@@ -27,3 +27,5 @@ See the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT
 ## License
 
 The original documentation and templates in `software-commons/.github` are licensed under [Apache License 2.0](LICENSE) (SPDX identifier `Apache-2.0`). This license supports reuse and adaptation of the shared materials. Each future index must state its own licensing terms and address the rights associated with its sources and published data.
+
+Our documentation and templates are an exception to the [organization licensing convention](docs/LICENSING.md). Apache-2.0 also covers our original code, tests, workflows, schemas and synthetic test fixtures. See the [project notice](NOTICE) for credit and scope. Use the [repository template](templates/REPOSITORY_LICENSING.md) to document terms in another project.

@@ -25,6 +25,8 @@ Check for existing discussion before starting a new issue. Discuss changes to sc
 5. Identify affected releases, record identities, and cross-index references. Describe any breaking change and available migration path.
 6. Submit material you have permission to contribute. Describe relevant source terms and cite or link to material where redistribution is restricted.
 
+Check the receiving repository's license and notices for each part of your contribution. Preserve individual credits and identify exceptions, including copied examples or source data. For a new project or a change in scope, use the [organization licensing convention](https://github.com/software-commons/.github/blob/main/docs/LICENSING.md) and its repository template.
+
 Follow the [code of conduct][conduct] and any repository-specific contribution guidance. Repositories may adapt the defaults to their domain and methods.
 
 [principles]: https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_PRINCIPLES.md
