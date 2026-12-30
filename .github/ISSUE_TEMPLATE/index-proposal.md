@@ -22,3 +22,5 @@ Describe a small, independently consumable initial release and how its records c
 ## Interpretation and evidence
 
 Identify typed operations, representative records, excluded decisions and the reasons for each exclusion. Include one positive, negative, boundary and conflicting example. Explain how to replay them offline against an exact dataset, schema, rule edition and engine. Identify any required domain extension and the independent evidence review path.
+
+<!-- For scope changes consult https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md and link there from local documentation. -->

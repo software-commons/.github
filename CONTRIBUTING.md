@@ -4,6 +4,8 @@ Software Commons welcomes source-backed corrections, source submissions, and pro
 
 Follow the [Software Commons Evidence Standard][evidence-standard] for material factual claims. Provide exact source and claim records, actual research and independent verification artifacts, and qualification results when applicable. The [Codex Research Protocol][codex-protocol] governs agent research and review.
 
+Check the [Software Commons knowledge architecture](https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md) and [domain admission guide](https://github.com/software-commons/.github/blob/main/docs/DOMAIN_ADMISSION.md) before proposing a new scope. Link the shared map from READMEs instead of maintaining local dependency lists.
+
 ## Choose the issue location
 
 For website changes, follow the [site development guide](https://github.com/software-commons/software-commons.github.io#local-development) and [report site issues](https://github.com/software-commons/software-commons.github.io/issues).
