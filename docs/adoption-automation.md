@@ -4,6 +4,8 @@ Software Commons maintains the SCES policy bundle, validator, reusable workflow,
 
 ## Bootstrap an index
 
+Use the [offline adoption inventory](inspect-index-adoption.md) to compare the current main commit and an optional proposal against a pinned policy. Inspect source files, effective rules and observed push checks separately.
+
 Use the [adoption instructions](standards/SCES_ADOPTION.md), [agent template](../templates/SCES_AGENTS.md), [predicate declarations](../templates/sces-adoption.json), [research brief](../templates/SCES_RESEARCH_TASK.md) and [workflow caller](../templates/sces-ci.yml) from a single authorized revision. Maintain the shared validator and workflow implementation here. Declare local predicates, scope and targeted review in the index manifest. Run planning tools from a clean checkout of the independently reviewed tooling commit. Record that pin separately from the policy release.
 
 | Domain | Local scope and method checks |

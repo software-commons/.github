@@ -32,9 +32,19 @@ def unique(pairs):
     return obj
 
 
+def object_environment():
+    env = {k: v for k, v in os.environ.items() if k != "GH_TOKEN"}
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_OPTIONAL_LOCKS="0")
+    return env
+
+
 def git(repo, *args, grep=False):
+    # Only the explicit consumer clone needs transport. Object reads stay local
+    # even in partial checkouts and when imported from a separate inspector.
+    env = ({k: v for k, v in os.environ.items() if k != "GH_TOKEN"}
+           if args[0] == "clone" else object_environment())
     result = subprocess.run(["git", "--no-replace-objects", "-C", repo, *args],
-                            env={k: v for k, v in os.environ.items() if k != "GH_TOKEN"},
+                            env=env,
                             stdout=subprocess.PIPE)
     if result.returncode and not (grep and result.returncode == 1):
         raise ValueError("failed Git object read")
