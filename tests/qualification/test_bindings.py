@@ -55,6 +55,18 @@ class BindingPlan(unittest.TestCase):
                         self.assertEqual(result["inputs"][peer], positive["inputs"][peer])
         self.assertEqual((checked, required), (102, 19))
 
+    def test_reports_retain_independent_input_pins(self):
+        pin = self.request["inputs"]["task-index"]
+        accepted = plan(RAW, self.request, self.decisions, START)
+        pin["revision"] = "2"
+        replay = plan(RAW, self.request, self.decisions, START)
+        self.assertFalse(accepted["blocked"])
+        self.assertEqual(accepted["inputs"]["task-index"]["pin"]["revision"], "1")
+        self.assertTrue(replay["blocked"])
+        self.assertEqual(replay["inputs"]["task-index"]["failures"], ["incompatible"])
+        replay["inputs"]["task-index"]["pin"]["revision"] = "3"
+        self.assertEqual(pin["revision"], "2")
+
     def test_explicit_activation(self):
         self.request["conditions"] = dict.fromkeys(self.request["conditions"], False)
         for owner in self.request["conditions"]:

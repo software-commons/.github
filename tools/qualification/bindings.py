@@ -105,6 +105,7 @@ def plan(raw, request, decisions, at):
             failures.append("missing")
         else:
             check_pin(pin)
+            pin = pin.copy()
         if owner not in reviews:
             failures.append("unreviewed")
         else:
