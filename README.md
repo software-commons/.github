@@ -8,9 +8,13 @@ Browse the [project directory](https://software-commons.github.io/directory/) fo
 
 | I want to | Where to start |
 | --- | --- |
+| Check the workflows for one index | Use the [31 December 2026 governance release](https://github.com/software-commons/.github/releases/tag/governance-2026.12.31) and [Task Index example](https://github.com/software-commons/.github/blob/fbb29b56fef12096d7030ff0f613f30acd3fed81/docs/workflow-inventory/README.md#reproduce-one-example) with Git and Python 3.11 or later. The replay checks recorded workflow files and pins. Each index retains its own adoption and release decisions. |
 | Run a rule offline | Download [Commons Engine 1.2.1](https://github.com/software-commons/commons-engine/releases/tag/v1.2.1). [Verify and install the wheel](https://github.com/software-commons/commons-engine/blob/470fb88751e9dc857f0b447f59bbc6a450b6377a/README.md#install-from-a-wheel) with Python 3.11 or later. The two included examples use synthetic data. |
-| Understand an unresolved result | In the [station walkthrough](https://software-commons.github.io/try/), change the minimum altitude and compare a station below the threshold with one missing its altitude. |
-| Check whether a conversion loses information | Try the [Format Index rehearsal](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/README.md#try-the-offline-client) with `00123` and `123`. Use the [candidate's pinned reader, Engine 1.1.1](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/client/README.md), in a fresh environment. |
+| Understand an unresolved result | In the [Engine 1.2.0 station walkthrough](https://software-commons.github.io/try/), change the minimum altitude and compare a station below the threshold with one missing its altitude. |
+| Check whether a conversion loses information | Compare `00123` with `123` in the [Format Index rehearsal with adapter candidate 1.1.3](https://github.com/software-commons/format-index/blob/c6558cb476336269965094e3a5085064b5c4d40b/README.md#try-the-offline-client). Use [Engine 1.1.1](https://github.com/software-commons/format-index/blob/c6558cb476336269965094e3a5085064b5c4d40b/client/README.md) in a fresh environment. |
+| Compare costs and preferences | In the [Software Atlas development example](https://github.com/software-commons/software-atlas/blob/50f60f9ca83eaebc9f9d3e2b3123e2cb8029059a/README.md#why-a-different-option-can-lead), see why a more expensive option can lead when familiarity matters. The simulation uses Engine 1.2.0. |
+
+For the earlier [Format adapter 1.1.2 rehearsal](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/README.md#try-the-offline-client), keep its [original reader instructions](https://github.com/software-commons/format-index/blob/9aedea57f5db204525d48827043c316f2c6c55d3/client/README.md).
 
 A reader release does not approve an index. Before using a result, check the project's release decision, exact reader version and evidence limits. Before redistributing files, check the project's licenses and notices at the revision you use.
 

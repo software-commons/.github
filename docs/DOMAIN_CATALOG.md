@@ -2,6 +2,8 @@
 
 For [downloads and examples](../README.md#downloads-and-examples), start with the project guides. The tables below preserve the [30 December 2026 review](https://github.com/software-commons/.github/blob/6f4a00c43d0fa31469294469ce9df0bf785f534f/docs/DOMAIN_CATALOG.md).
 
+For the [31 December 2026 governance and workflow baseline](https://github.com/software-commons/.github/releases/tag/governance-2026.12.31), start with the [Task Index replay](https://github.com/software-commons/.github/blob/fbb29b56fef12096d7030ff0f613f30acd3fed81/docs/workflow-inventory/README.md#reproduce-one-example). For the offline interpreter, see [Commons Engine 1.2.1](https://github.com/software-commons/commons-engine/releases/tag/v1.2.1). These releases leave each index’s adoption and publication decisions in place.
+
 Review snapshot for [proposal 17](https://github.com/software-commons/.github/issues/17). Repository names open the project. Status links freeze the reviewed tree via its README. Inspect the tree for implementation and the local release record for authority. Planned means charter only. Controls mean adoption infrastructure. Research, fixtures, candidates and rehearsals do not imply approved publication. Check source and distribution rights independently, including where code has a license. No qualification is conferred here.
 
 One primary section per index follows the proposal unchanged. Secondary relevance shows where the distinction is useful. A reader can start at either end without importing a peer.
