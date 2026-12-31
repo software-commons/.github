@@ -1,0 +1,684 @@
+{
+  "format": "workflow-inventory/1",
+  "organization": {
+    "main": "99164e534d04076b533d1e26c65b6f6a805acec3",
+    "workflows": {
+      ".github/workflows/knowledge.yml": "35caa4382f3022a56ddd14940bb86da175f0d9da7e2e4d763dd8423d3e5adc01",
+      ".github/workflows/qualification-adopt.yml": "9f6f0580cd57797c4beb4b9efe2a2f5f9b120c9184c4cf2c8e1d3cea22da86dd",
+      ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
+      ".github/workflows/sces-validate.yml": "1bef5e68fe9dc103018773f82aaf7ebedb81facfe5cdcd27d7093262985f53d0"
+    },
+    "knowledge_engine": {
+      "commit": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+      "version": "1.1.1"
+    },
+    "releases": {
+      "sces-v1.0": {
+        "commit": "ab26f278422772f2d9e5d4dd016407d14372a710",
+        "tag_object": "64d1827dc4c6ac5205e914b72e6eb8f02b283fbc",
+        "bundle": "14da3f31f697ab828d4a4560f060dbe511861020db54bea7bc531e20ea0855ce",
+        "manifest_sha256": "d07f0131b5f42efba521df98fcc41db18df6f6b5bc9cce37eeff44f17e256cf8",
+        "members": 15,
+        "caller_sha256": "4511a0b56cb82ced370bc86e303e04699db9d502ac5e6517df0e4201d51301b2",
+        "workflows": {
+          ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
+          ".github/workflows/sces-validate.yml": "851cdc2e2abda96cf01adc96aefd7e708f1798459ebb0cae14cb65752c49c3b4"
+        }
+      },
+      "sces-v1.0.1": {
+        "commit": "71bd4a3e651253ede1e4506e4db6781043ff4837",
+        "tag_object": "6121c64a2a78baf0d0a1d6566cb174cba3931a60",
+        "bundle": "94833c2d5ffff7f2d9b3ba99dd74f2573e115f54491b04530429e21a433b200d",
+        "manifest_sha256": "9dabe364a186805a7894024c7f2993bef5164c954d9f042b1dccf01a528eb10a",
+        "members": 15,
+        "caller_sha256": "5b0b4cf6c9167877c6804b618b123dc76523f2f26594a39ac70e6ba50a1f439c",
+        "workflows": {
+          ".github/workflows/sces-policy.yml": "6f61302219a6ce42dc3946e5bc893e94eead974a6ae70f465ef356637bb33299",
+          ".github/workflows/sces-validate.yml": "1bef5e68fe9dc103018773f82aaf7ebedb81facfe5cdcd27d7093262985f53d0"
+        }
+      }
+    }
+  },
+  "profiles": {
+    "6f4a00c43d0fa31469294469ce9df0bf785f534f": {
+      "docs/standards/SCIRS_2_0.md": "a54b42f065ed0f88b642298eb1517ee6553d81d8fd99a336c28404a6539b4db0",
+      "templates/KNOWLEDGE_AGENTS.md": "339df42dc56b5dbd95fa98f7d64a40bf791b2d31da0cbd7c9d68e96eba9a3dd7",
+      "templates/knowledge-ci.yml": "4d47866709a26ea0d4984b7fe4a6d9e832105788b5d0620a133053791ccc58e2",
+      ".github/workflows/knowledge.yml": "35caa4382f3022a56ddd14940bb86da175f0d9da7e2e4d763dd8423d3e5adc01",
+      "tools/qualification/knowledge.py": "16ea11d82c2a55c740d14f351f7bb9874667a90e99e68422d0bee58d9052ceba"
+    },
+    "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da": {
+      "docs/standards/SCIRS_2_0.md": "a54b42f065ed0f88b642298eb1517ee6553d81d8fd99a336c28404a6539b4db0",
+      "templates/KNOWLEDGE_AGENTS.md": "339df42dc56b5dbd95fa98f7d64a40bf791b2d31da0cbd7c9d68e96eba9a3dd7",
+      "templates/knowledge-ci.yml": "4d47866709a26ea0d4984b7fe4a6d9e832105788b5d0620a133053791ccc58e2",
+      ".github/workflows/knowledge.yml": "35caa4382f3022a56ddd14940bb86da175f0d9da7e2e4d763dd8423d3e5adc01",
+      "tools/qualification/knowledge.py": "16ea11d82c2a55c740d14f351f7bb9874667a90e99e68422d0bee58d9052ceba"
+    },
+    "f23ffb93c5ad8d6b96d8652186ba20befee3bca8": {
+      "docs/standards/INDEX_REPOSITORY_STANDARD.md": "08a628a92932cf83532df3788d4a579d1b2158b058fd94c90266fb9f297187f6"
+    },
+    "352adb420c9ab828152de38b939b110aaab925ad": {
+      "docs/standards/SCIRS_2_0.md": "a54b42f065ed0f88b642298eb1517ee6553d81d8fd99a336c28404a6539b4db0",
+      "templates/KNOWLEDGE_AGENTS.md": "339df42dc56b5dbd95fa98f7d64a40bf791b2d31da0cbd7c9d68e96eba9a3dd7",
+      "templates/knowledge-ci.yml": "4d47866709a26ea0d4984b7fe4a6d9e832105788b5d0620a133053791ccc58e2",
+      ".github/workflows/knowledge.yml": "35caa4382f3022a56ddd14940bb86da175f0d9da7e2e4d763dd8423d3e5adc01",
+      "tools/qualification/knowledge.py": "16ea11d82c2a55c740d14f351f7bb9874667a90e99e68422d0bee58d9052ceba"
+    },
+    "efaa64cf272f219f03ea78433f0db3d05182d8a3": {
+      "docs/standards/SCIRS_2_0.md": "a54b42f065ed0f88b642298eb1517ee6553d81d8fd99a336c28404a6539b4db0",
+      "templates/KNOWLEDGE_AGENTS.md": "339df42dc56b5dbd95fa98f7d64a40bf791b2d31da0cbd7c9d68e96eba9a3dd7",
+      "templates/knowledge-ci.yml": "4d47866709a26ea0d4984b7fe4a6d9e832105788b5d0620a133053791ccc58e2",
+      ".github/workflows/knowledge.yml": "35caa4382f3022a56ddd14940bb86da175f0d9da7e2e4d763dd8423d3e5adc01",
+      "tools/qualification/knowledge.py": "16ea11d82c2a55c740d14f351f7bb9874667a90e99e68422d0bee58d9052ceba"
+    }
+  },
+  "indexes": {
+    "algorithm-index": {
+      "main": "879022af594b76a540c8b51b4baf542e55032ca6",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "f703b7f07f1817171401b84fb6609bd1f2cc3dedad83b8feb22b9a226984de3b",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "ab26f278422772f2d9e5d4dd016407d14372a710"
+        ],
+        "fixture": false
+      }
+    },
+    "capability-index": {
+      "main": "e12a89d7d2fe4c4ab7e18948b6ca1c6916f5824b",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "cognition-and-affect-index": {
+      "main": "f09b94bdd90a6e68a465c8d6160d70a988cf49e3",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/fixtures.yml",
+        "sha256": "d413079403802bbb695c14ff86a7dd643732debb6a54542fb55c009f99d6d051",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+        ],
+        "fixture": true
+      }
+    },
+    "computer-architecture-index": {
+      "main": "5de183b6456dde2d7a8aee882b394f3b19cda851",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "computing-concept-index": {
+      "main": "e1c596d6a88b2372d7d5b716bff72aa7496a475e",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "cci-v1-0-1",
+        "sha256": "06884fd543a4b3809d836ed83bc6254be88cc2abc37019f26cb7c00d916eab0e"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "73ecee8870e8a5ed03fecc7629a354c736dcfa182cff9b226e6b3cadc8d7ceb4"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "e15f6be0fae225a6889b108e2cb43fd47914ac0a4dddb994b71bda682ca12f07",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [],
+        "fixture": false
+      }
+    },
+    "context-index": {
+      "main": "bbeec7f106ad9099354accc3734167537e883080",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "context-v1-0-0",
+        "sha256": "8e51f5bc233b37b4b4b9d700e160d276ed900c380f50b52f23fb9ce5db75615c"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "ab23ae2172c50b7c1ae292a3c3cdbf1e2726d3613697292d042796ab459860c5"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "7611ee70c97516884c92a9e2aa053e7eea46dad5abcb5498304a6185604af166",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+          "ab26f278422772f2d9e5d4dd016407d14372a710"
+        ],
+        "fixture": true
+      }
+    },
+    "data-model-index": {
+      "main": "70031e5ca1723fe0bd21fb5a08de380c1b6f13dc",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "engineering-practice-index": {
+      "main": "66b30662b2c91d210abee10c84b13ce6bf521312",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "failure-index": {
+      "main": "69a25d0ea1936537594b3a09eab21553bdb4c076",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "format-index": {
+      "main": "c6558cb476336269965094e3a5085064b5c4d40b",
+      "sces": "sces-v1.0",
+      "scirs": null,
+      "selection": {
+        "release": "fi-1-0-0",
+        "sha256": "31e67f1f43244354a6ebcc2e826c865a10ac860f456abd34b5cc504f2636a0fb"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "d101d99342e276571afbf9e34765a2a51c35a3ac8338fbf95606961712e644c9"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c5ce573ee5fc89143ade580f437f86196361458de1b6f54c3488f96e413211d4",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [],
+        "fixture": false
+      }
+    },
+    "instructional-method-index": {
+      "main": "1837c41d1a6dcd92ac15e9f2e9af8104d10ab6b6",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "integration-index": {
+      "main": "176123b0690190e1de32f61411d1074f6b3f261e",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "interaction-pattern-index": {
+      "main": "4c0ed64e79b33fe1ac5175956cee31083206bf42",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "language-index": {
+      "main": "fb4873aff55927076e4a651467c1e438cf88a926",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-1.0",
+        "commit": "f23ffb93c5ad8d6b96d8652186ba20befee3bca8"
+      },
+      "selection": {
+        "release": "verified-language-cohort-main-bootstrap-rc1",
+        "sha256": "0396e0b66ed1b3182e3fd70eef13fdef3dda2e4e93f4306156157a9ded6ead06"
+      },
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "701aab3c35335b066f7f3f9ef8811a71296d6788a39c867a7d7abbe886ca2539",
+        "engine": null,
+        "organization": [
+          "ab26f278422772f2d9e5d4dd016407d14372a710"
+        ],
+        "fixture": false
+      }
+    },
+    "license-index": {
+      "main": "3033daa6e6edb54ed4ca6e61ed7bb1dc688dd997",
+      "sces": "sces-v1.0.1",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "352adb420c9ab828152de38b939b110aaab925ad"
+      },
+      "selection": {
+        "release": "adaptive-license-index-0-2-107-rc2",
+        "sha256": "06470c9bdf68a5e78630fba9c45e0ed3167475400087f808102131ae9e0ff43c"
+      },
+      "knowledge": {
+        "path": ".github/workflows/domain.yml",
+        "standard": "352adb420c9ab828152de38b939b110aaab925ad",
+        "sha256": "af7be01141ee49a8d9429c8548573e8977d51e42b7b576e4fcc69bcdc3a4036e"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "af7be01141ee49a8d9429c8548573e8977d51e42b7b576e4fcc69bcdc3a4036e",
+        "engine": "952e8911911aaa45cebe2c49ef5007d22978e91f",
+        "organization": [
+          "352adb420c9ab828152de38b939b110aaab925ad",
+          "71bd4a3e651253ede1e4506e4db6781043ff4837",
+          "ab26f278422772f2d9e5d4dd016407d14372a710"
+        ],
+        "fixture": false
+      }
+    },
+    "measurement-index": {
+      "main": "f353e3a15b8dc485c54b1e0ba499f713b9243773",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "efaa64cf272f219f03ea78433f0db3d05182d8a3"
+      },
+      "selection": {
+        "release": "measurement-index-v1",
+        "sha256": "dd6d5a57e108eff730cf02195b336cd7544aeed585304d10fc453d0e7e49af92"
+      },
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "04c632bfea21a703a7195aff38155e832b31ea113707fdf8cf7e5a8916cea447",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "ab26f278422772f2d9e5d4dd016407d14372a710",
+          "efaa64cf272f219f03ea78433f0db3d05182d8a3"
+        ],
+        "fixture": true
+      }
+    },
+    "motor-control-index": {
+      "main": "d4fc496678ba647dea7056a206b25d7c27f4fcdc",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "7d001e983141928ecdf03aef7be70f668764a3b592d41745611f48ebedef57b6",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+          "ab26f278422772f2d9e5d4dd016407d14372a710"
+        ],
+        "fixture": true
+      }
+    },
+    "observation-index": {
+      "main": "ee73a6fa0805a24de73cce363fd5552f1948cee1",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "perception-index": {
+      "main": "7cb936a1b8dc8c2511812733606803650e62ee63",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/draft.yml",
+        "sha256": "0edcc543acf8a8fb3e98aa1a6d3bb521800eb76d0457becb86db241d91ad60e7",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+        ],
+        "fixture": true
+      }
+    },
+    "platform-index": {
+      "main": "99d001f18355a608f8389da5a35975f0be071c3b",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "pi-v1-rc2",
+        "sha256": "fdd4ad3b03432853d9587fe5710201a200340680a4bfe9e85c24bca84f795d14"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "ca048f58e5d39764428327854a69b7a90726197a00241bf91588d3d426ce61bc"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "2bc199efca2716ca9a1d3ae194421ae99c35c8395a39526290dac758c42fc1fc",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [],
+        "fixture": false
+      }
+    },
+    "protocol-index": {
+      "main": "91720a9f4dc1fe50fcb76d5875cb2424ad9ca686",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "invoice-v1-rc4",
+        "sha256": "86d8123945c8122c5b37771ddb7151c32b54b70ecb00a3e9dc096ab8bbfc25f0"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "2d51c2f8c6d42f9d9169604718332dca2e4301df69202a39494ff464b584433a"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "d847f1934ec91b5cd86699b758066aa8902cc70ae3ed6460549fedcee601a026",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [],
+        "fixture": false
+      }
+    },
+    "runtime-index": {
+      "main": "c8f7a6b410a3d865fb2876bb7a52eed7f9e5ce03",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "software-design-index": {
+      "main": "60b4523db8d15a434b81eea77f5a60bbb110845f",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "software-index": {
+      "main": "ede6f234378f80fe1aea9aacc3b518b03b934771",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "software-interface-index": {
+      "main": "2297fc97ea9e549f33825b543525f14a0e29ae3a",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "specification-index": {
+      "main": "b4640de62be845c72eb2a1c3c24d5102521d52c0",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "v1-0-0",
+        "sha256": "9483471e7e314f09f9633da13e297f2e2576ef664e35ff8be1d513e2f2e57d84"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "cbd34d29a7d7c60079286f75709d6c8af07b82bae6ba6029483641dd9f1c8d0a"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "08badefe66dc920bfcfda0d2de5283fe17527e3a23c46c45ca9f00563937cf72",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+        ],
+        "fixture": true
+      }
+    },
+    "task-index": {
+      "main": "3fb8dc33598342045c9a138ddda56363c7616d0a",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+      },
+      "selection": {
+        "release": "ti-03",
+        "sha256": "ba30730be16965b381734a33eae4af1201c3786b521fe303bd9d702f6c462347"
+      },
+      "knowledge": {
+        "path": ".github/workflows/knowledge-ci.yml",
+        "standard": "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da",
+        "sha256": "350426f3bd977cad94b5c29c29606c2d12ab811d0bb618e4e36c98e453fc3381"
+      },
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "e016aa4425a26b8c606fb01dc8a907b408adc26a9394d9673e9cee544a15c62c",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "2db0a594e7dbc50c62659c9e306e9c2e3c48a0da"
+        ],
+        "fixture": true
+      }
+    },
+    "workflow-index": {
+      "main": "6534cc6eea1ac221e19a3c0e58a68dc336cf0d3e",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    },
+    "workload-index": {
+      "main": "d2ec96515796cf66d1aad168761f00b021d57524",
+      "sces": "sces-v1.0",
+      "scirs": {
+        "edition": "SCIRS-2.0",
+        "commit": "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+      },
+      "selection": null,
+      "knowledge": null,
+      "domain": {
+        "path": ".github/workflows/domain.yml",
+        "sha256": "c8e626df9efd2547956fc3a9ff61496bf7dc85fe821b79b5a45f5d565249354e",
+        "engine": "a86b40ced8a6c064b47033a14bcfcbd16f16a35f",
+        "organization": [
+          "6f4a00c43d0fa31469294469ce9df0bf785f534f"
+        ],
+        "fixture": true
+      }
+    }
+  }
+}

@@ -13,6 +13,9 @@ executes a consumer, dispatches a draft, edits settings or grants publication.
 Continue to apply the [adoption standard](standards/SCES_ADOPTION.md) and
 [governance](GOVERNANCE.md) to every decision.
 
+For the recorded caller pins and knowledge checks across 29 indexes,
+see the [31 December 2026 workflow inventory](workflow-inventory/README.md).
+
 ## Offline use
 
 Use a trusted checkout of this tooling with Python 3.11 or later and Git.
