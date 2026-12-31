@@ -10,6 +10,8 @@
 | Commons Engine | Implements the shared interpretation contract and general algorithms. It has no authority to establish facts about an index domain. |
 | Applications | Own user interactions, preference capture, exports and effects. Consumers disclose knowledge scope, versions and uncertainty. |
 
+See the [Software Atlas decision](decisions/SOFTWARE_ATLAS.md) for how application responsibilities apply to scenario comparisons and proposed improvements.
+
 ## Making and recording decisions
 
 Use issues to discuss proposals and pull requests to make changes. GitHub repository permissions determine who can merge changes. Decisions about shared policy are recorded here. Decisions about an index's domain model or records are recorded in that index.
