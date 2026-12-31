@@ -5,6 +5,24 @@ It reads the [dependency register](DEPENDENCY_ARCHITECTURE.md) in this checkout.
 It checks one named combined output at a time. Independent domain work needs no plan.
 This optional tool adds no standard, publication path or source authority.
 
+## Read the gate
+
+In the [register](DEPENDENCY_ARCHITECTURE.md#register), use **Claim requiring the input**
+to decide when a C gate applies. **Origin** tells you where the relationship
+came from. For an Integration Index endpoint link, Capability and Software
+are required. If the link also specifies a deployment target, activate
+Platform. For a link that leaves the deployment target unspecified, record
+that condition as false and leave deployment compatibility unknown. Check
+the other conditions separately.
+
+The [31 December baseline](https://github.com/software-commons/.github/blob/fbb29b56fef12096d7030ff0f613f30acd3fed81/docs/DEPENDENCY_ARCHITECTURE.md)
+calls the trigger the last column. Read that as the fifth column, which
+the planner reports as `reason`. The corrected introduction changes the
+register fingerprint. Retain the old register and decisions together for
+replay. Review the corrected register and the scope of each decision
+before making a new plan. Copying a new digest into an old decision
+does not renew it.
+
 ## Prepare two inputs
 
 Choose the consumer repository slug and the exact output name from the register.
