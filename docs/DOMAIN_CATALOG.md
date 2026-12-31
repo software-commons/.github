@@ -82,6 +82,8 @@ One primary section per index follows the proposal unchanged. Secondary relevanc
 
 ## Supporting repositories
 
+The [Software Atlas decision](decisions/SOFTWARE_ATLAS.md) defines its role as an application. The table retains the earlier proposal status at review.
+
 | Repository | Role | Relevance | At review | Excludes |
 | --- | --- | --- | --- | --- |
 | [.github](https://github.com/software-commons/.github) | Governance, shared standards and checks | All | [Maintained](https://github.com/software-commons/.github/blob/2db0a594e7dbc50c62659c9e306e9c2e3c48a0da/README.md) | Domain facts |
