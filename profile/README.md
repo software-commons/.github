@@ -10,7 +10,7 @@ Use the [31 December 2026 governance release](https://github.com/software-common
 
 **Does a station meet a minimum altitude?** [Run the Engine 1.2.0 example](https://software-commons.github.io/try/) with two fictional observatories. Change the threshold to see a result switch from true to false. Then try a station with no recorded altitude and see why the answer stays open.
 
-For a separate installation, [download Commons Engine 1.2.1](https://github.com/software-commons/commons-engine/releases/tag/v1.2.1) and [verify the wheel](https://github.com/software-commons/commons-engine/blob/470fb88751e9dc857f0b447f59bbc6a450b6377a/README.md#install-from-a-wheel). Keep the original reader version for each replay.
+For a separate installation, [download Commons Engine 1.2.2](https://github.com/software-commons/commons-engine/releases/tag/v1.2.2) and [verify the wheel](https://github.com/software-commons/commons-engine/blob/a46d472716d81fcac2eb318aaf10384d8b60cb9f/README.md#install-from-a-wheel). Keep the original reader version for each replay.
 
 Explore the [knowledge architecture](https://github.com/software-commons/.github/blob/main/docs/KNOWLEDGE_ARCHITECTURE.md) for repository scopes and open research questions. Check each project's guide for release decisions and limitations.
 
